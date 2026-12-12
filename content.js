@@ -39,9 +39,6 @@ window.PART = {
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
       price: "460 ج.م",
 
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "511 ج.م",
-
       // سطر صغير تحت السعر / one short line under the price
       short: "Stainless steel • clear dial details • an everyday design",
 
@@ -76,9 +73,6 @@ window.PART = {
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
       price: "750 ج.م",
 
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "833 ج.م",
-
       // سطر صغير تحت السعر / one short line under the price
       short: "Dark dial • quiet gold accents • clear hands",
 
@@ -110,9 +104,6 @@ window.PART = {
       // السعر — غيّر الرقم بس / price — change the number only
       price: "560 ج.م",
 
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "622 ج.م",
-
       // سطر صغير تحت السعر / one short line under the price
       short: "Modern and quiet • clear glass • steady presence",
 
@@ -141,9 +132,6 @@ window.PART = {
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "250 ج.م",
-
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "278 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Classic and balanced • easy to read • made for occasions",
@@ -179,9 +167,6 @@ window.PART = {
       // السعر — غيّر الرقم بس / price — change the number only
       price: "300 ج.م",
 
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "333 ج.م",
-
       // سطر صغير تحت السعر / one short line under the price
       short: "Fine details • balanced case • comfortable every day",
 
@@ -210,9 +195,6 @@ window.PART = {
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "560 ج.م",
-
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "622 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Elegant dark look • bold hands • clear presence",
@@ -244,9 +226,6 @@ window.PART = {
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "420 ج.م",
-
-      // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "467 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Simple modern design • light on the wrist • practical",
@@ -304,12 +283,6 @@ window.PART = {
      You do not need to touch this unless you want to change the links.
      ========================================================================== */
   site: {
-
-    // نسبة الخصم اللي بتظهر في البادج على كل ساعة.
-    // عايز تقفل السيل؟ خلّي الرقم 0 — البادج والسعر المشطوب هيختفوا، والسعر الحالي يفضل زي ما هو.
-    // the sale percentage shown in the badge on every watch.
-    // set it to 0 to switch the sale off: no badge and no struck-through price, current prices stay.
-    salePercent: 10,
 
     // لينك الانستجرام / Instagram link
     instagram: "https://instagram.com/part.watches",
