@@ -31,10 +31,10 @@ window.PART = {
      ========================================================================== */
   watches: [
 
-    /* ------------------------- 1 - PART Model 01 ------------------------- */
+    /* ------------------------- 1 - Rolex Land Dweller ------------------------- */
     {
       // الاسم اللي بيظهر تحت الصورة / the name under the photo
-      name: "PART Model 01",
+      name: "Rolex Land Dweller",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
       price: "460 ج.م",
@@ -65,10 +65,10 @@ window.PART = {
       ]
     },
 
-    /* ------------------------- 2 - PART Model 02 ------------------------- */
+    /* ------------------------- 2 - OMEGA Worldtimer ------------------------- */
     {
       // الاسم اللي بيظهر تحت الصورة / the name under the photo
-      name: "PART Model 02",
+      name: "OMEGA Worldtimer",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
       price: "750 ج.م",
@@ -95,10 +95,10 @@ window.PART = {
       ]
     },
 
-    /* ------------------------- 3 - PART Model 03 ------------------------- */
+    /* ------------------------- 3 - Rolex Milgauss ------------------------- */
     {
       // الاسم / name
-      name: "PART Model 03",
+      name: "Rolex Milgauss",
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "560 ج.م",
@@ -124,10 +124,10 @@ window.PART = {
       ]
     },
 
-    /* ------------------------- 4 - PART Model 04 ------------------------- */
+    /* ------------------------- 4 - Dweller Carbon ------------------------- */
     {
       // الاسم / name
-      name: "PART Model 04",
+      name: "Dweller Carbon",
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "250 ج.م",
@@ -158,10 +158,10 @@ window.PART = {
       fade: false
     },
 
-    /* ------------------------- 5 - PART Model 05 ------------------------- */
+    /* ------------------------- 5 - Rolex Datejust ------------------------- */
     {
       // الاسم / name
-      name: "PART Model 05",
+      name: "Rolex Datejust",
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "300 ج.م",
@@ -187,10 +187,10 @@ window.PART = {
       ]
     },
 
-    /* ------------------------- 6 - PART Model 06 ------------------------- */
+    /* ------------------------- 6 - Rolex Blue Ocean ------------------------- */
     {
       // الاسم / name
-      name: "PART Model 06",
+      name: "Rolex Blue Ocean",
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "560 ج.م",
@@ -218,10 +218,10 @@ window.PART = {
       ]
     },
 
-    /* ------------------------- 7 - PART Model 07 ------------------------- */
+    /* ------------------------- 7 - Patek Philippe ------------------------- */
     {
       // الاسم / name
-      name: "PART Model 07",
+      name: "Patek Philippe",
 
       // السعر — غيّر الرقم بس / price — change the number only
       price: "420 ج.م",
