@@ -558,6 +558,7 @@ body.lb-open{overflow:hidden}
     for (var i = 0; i < WATCHES.length; i++) {
       var w = WATCHES[i] || {};
       var photos = photosOf(w);
+      if (!photos.length) continue;   /* no photos -> no card (watch stays in content.js) */
       var num = (i + 1 < 10 ? "0" : "") + (i + 1);
       var media = photos.length
         ? '<img' + (w.fade ? ' class="fade"' : '') + ' src="' + photos[0] + '"' + srcsetOf(photos[0]) +

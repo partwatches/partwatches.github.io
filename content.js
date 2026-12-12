@@ -155,7 +155,7 @@ window.PART = {
 
       // سيبها true للصور اللي متصوّرة على خلفية سادة / true softens the
       // edges of a photo shot on a plain background
-      fade: true
+      fade: false
     },
 
     /* ------------------------- 5 - PART Model 05 ------------------------- */
@@ -271,9 +271,7 @@ window.PART = {
       },
 
       // الصور / photos
-      images: [
-        "watch-08.webp"
-      ]
+      images: []
     }
 
   ],
