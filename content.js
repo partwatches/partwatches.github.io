@@ -40,7 +40,7 @@ window.PART = {
       price: "460 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "511 ج.م",
+      was: "510 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Stainless steel • clear dial details • an everyday design",
@@ -77,7 +77,7 @@ window.PART = {
       price: "750 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "833 ج.م",
+      was: "830 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Dark dial • quiet gold accents • clear hands",
@@ -111,7 +111,7 @@ window.PART = {
       price: "560 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "622 ج.م",
+      was: "620 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Modern and quiet • clear glass • steady presence",
@@ -143,7 +143,7 @@ window.PART = {
       price: "250 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "278 ج.م",
+      was: "280 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Classic and balanced • easy to read • made for occasions",
@@ -180,7 +180,7 @@ window.PART = {
       price: "300 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "333 ج.م",
+      was: "330 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Fine details • balanced case • comfortable every day",
@@ -212,7 +212,7 @@ window.PART = {
       price: "560 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "622 ج.م",
+      was: "620 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Elegant dark look • bold hands • clear presence",
@@ -246,7 +246,7 @@ window.PART = {
       price: "420 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "467 ج.م",
+      was: "470 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Simple modern design • light on the wrist • practical",
