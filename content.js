@@ -91,7 +91,8 @@ window.PART = {
       images: [
         "watch-02.webp",
         "watch-02b.webp",
-        "watch-02c.webp"
+        "watch-02c.webp",
+        "watch-02d.webp"
       ]
     },
 
