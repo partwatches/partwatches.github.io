@@ -12,10 +12,21 @@
   var KEY = "part-cart-v1";
   var WA_BASE = (SITE.whatsapp || "https://wa.me/201092102116").split("?")[0];
 
-  var GOVS = ["Cairo", "Giza", "Alexandria", "Dakahlia", "Red Sea", "Beheira", "Fayoum",
-    "Gharbia", "Ismailia", "Monufia", "Minya", "Qalyubia", "New Valley", "Suez", "Aswan",
-    "Assiut", "Beni Suef", "Port Said", "Damietta", "Sharqia", "South Sinai",
-    "Kafr El Sheikh", "Matrouh", "Luxor", "Qena", "North Sinai", "Sohag"];
+  /* shipping: home delivery only, flat per governorate, from content.js site.shipping */
+  var SHIP = (SITE.shipping && SITE.shipping.areas) || [];
+  var SHIP_NOTE = (SITE.shipping && SITE.shipping.note) || "\u062a\u0648\u0635\u064a\u0644 \u0644\u0644\u0645\u0646\u0632\u0644";
+  var SHIP_TBD = "\u0628\u064a\u062a\u062d\u062f\u062f \u062d\u0633\u0628 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629";
+  var SHIP_PICK = "\u0627\u062e\u062a\u0631 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629";
+
+  function shipArea(name) {
+    for (var k = 0; k < SHIP.length; k++) if (SHIP[k].name === name) return SHIP[k];
+    return null;
+  }
+  function shipFee(name) {
+    var a = shipArea(name);
+    var n = a ? parseFloat(a.price) : 0;
+    return isFinite(n) ? n : 0;
+  }
 
   /* ---------- money ---------- */
   function priceOf(w) {
@@ -119,7 +130,9 @@
     + ".pc-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);padding:5px 0}"
     + ".pc-row.pc-total{font-size:15px;color:var(--cream);padding-top:10px;margin-top:6px;"
     + "border-top:1px solid var(--gold-line)}"
-    + ".pc-ship{color:var(--gold-light);direction:rtl}"
+    + ".pc-ship{color:var(--gold-light);direction:rtl;text-align:right}"
+    + ".pc-ship .pc-shipn{color:var(--muted);font-size:10.5px}"
+    + ".pc-hint{font-size:11px;color:var(--muted);margin:6px 0 0;direction:rtl;text-align:right}"
     + ".pc-foot .pc-btn{width:100%;margin-top:14px}"
     + ".pc-note{font-size:10.5px;color:rgba(246,239,228,.42);text-align:center;margin:10px 0 0;line-height:1.7}"
     + ".pc-panel{position:fixed;z-index:150;inset:0;overflow:auto;background:linear-gradient(180deg,#1C0509,#120306);"
@@ -188,7 +201,7 @@
     '<div class="pc-lines"><div class="pc-empty">Your cart is empty.<br>Add a watch from the collection.</div><div class="pc-list"></div></div>' +
     '<div class="pc-foot">' +
       '<div class="pc-row"><span>Subtotal</span><span class="pc-sub">0</span></div>' +
-      '<div class="pc-row"><span>Shipping</span><span class="pc-ship">\u064A\u062A\u062D\u062F\u062F \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</span></div>' +
+      '<div class="pc-row"><span>Shipping</span><span class="pc-ship">' + SHIP_TBD + '</span></div>' +
       '<div class="pc-row pc-total"><span>Total</span><span class="pc-tot">0</span></div>' +
       '<button class="pc-btn solid pc-go" type="button">Checkout</button>' +
       '<p class="pc-note">Cash on delivery. PART confirms every order on WhatsApp.</p>' +
@@ -208,9 +221,11 @@
         '<div class="pc-field" data-f="phone"><label for="pc-phone">Phone number</label>' +
           '<input id="pc-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="pc-err">Write an Egyptian mobile number, 11 digits starting 010, 011, 012 or 015.</span></div>' +
         '<div class="pc-field" data-f="gov"><label for="pc-gov">Governorate</label>' +
-          '<select id="pc-gov" name="gov"><option value="">Choose governorate</option>' +
-          GOVS.map(function (g) { return '<option value="' + g + '">' + g + "</option>"; }).join("") +
-          '</select><span class="pc-err">Choose your governorate.</span></div>' +
+          '<select id="pc-gov" name="gov"><option value="">' + SHIP_PICK + '</option>' +
+          SHIP.map(function (a) {
+            return '<option value="' + a.name + '" data-fee="' + a.price + '">' + a.name + " \u2014 " + a.price + " \u062C.\u0645</option>";
+          }).join("") +
+          '</select><p class="pc-hint">' + SHIP_NOTE + '</p><span class="pc-err">Choose your governorate.</span></div>' +
         '<div class="pc-field" data-f="city"><label for="pc-city">City or area</label>' +
           '<input id="pc-city" name="city" type="text" placeholder="City or area"><span class="pc-err">Write your city or area.</span></div>' +
         '<div class="pc-field" data-f="street"><label for="pc-street">Street address</label>' +
@@ -219,7 +234,7 @@
           '<textarea id="pc-note" name="note" placeholder="Anything he should know"></textarea><span class="pc-err"></span></div>' +
         '<div class="pc-sum">' +
           '<div class="pc-row"><span class="pc-cnt">0 items</span><span class="pc-sub">0</span></div>' +
-          '<div class="pc-row"><span>Shipping</span><span class="pc-ship">\u064A\u062A\u062D\u062F\u062F \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</span></div>' +
+          '<div class="pc-row"><span>Shipping</span><span class="pc-ship">' + SHIP_PICK + '</span></div>' +
           '<div class="pc-row pc-total"><span>Total</span><span class="pc-tot">0</span></div>' +
         '</div>' +
         '<button class="pc-btn solid" type="submit" style="width:100%">Send order on WhatsApp</button>' +
@@ -287,10 +302,18 @@
     drawer.querySelector(".pc-sub").textContent = money(sub);
     drawer.querySelector(".pc-tot").textContent = money(sub);
     var csub = checkout.querySelector(".pc-sum .pc-sub"), ctot = checkout.querySelector(".pc-sum .pc-tot"),
-        ccnt = checkout.querySelector(".pc-sum .pc-cnt");
+        ccnt = checkout.querySelector(".pc-sum .pc-cnt"), cship = checkout.querySelector(".pc-sum .pc-ship");
+    var govSel = document.getElementById("pc-gov");
+    var govName = govSel ? govSel.value : "";
+    var fee = shipFee(govName);
     if (csub) csub.textContent = money(sub);
-    if (ctot) ctot.textContent = money(sub);
+    if (ctot) ctot.textContent = money(sub + fee);
     if (ccnt) ccnt.textContent = n + (n === 1 ? " item" : " items");
+    if (cship) {
+      cship.innerHTML = govName
+        ? money(fee) + ' <span class="pc-shipn">\u00B7 ' + govName + "</span>"
+        : SHIP_PICK;
+    }
 
     var html = "";
     for (var k = 0; k < cart.length; k++) {
@@ -485,6 +508,13 @@
     checkout.querySelectorAll(".pc-field").forEach(function (f) { f.classList.remove("bad"); });
   }
 
+  form.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "pc-gov") return;
+    var f = checkout.querySelector('[data-f="gov"]');
+    if (f && e.target.value) f.classList.remove("bad");
+    paint();
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!cart.length) { openCart(); return; }
@@ -505,6 +535,8 @@
 
     var ord = orderNumber();
     var sub = subtotal();
+    var fee = shipFee(v("gov"));
+    var total = sub + fee;
     var lines = cart.map(function (l) {
       var w = WATCHES[l.i];
       return l.q + " \u00D7 " + (w.name || "PART watch") + " \u2014 " + money(priceOf(w)) + " = " + money(priceOf(w) * l.q);
@@ -513,8 +545,9 @@
     var msg = "\u0637\u0644\u0628 \u062C\u062F\u064A\u062F \u0645\u0646 \u0645\u0648\u0642\u0639 PART\n"
       + "\u0631\u0642\u0645 \u0627\u0644\u0637\u0644\u0628: " + ord + "\n\n"
       + lines + "\n\n"
-      + "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A: " + money(sub) + "\n"
-      + "\u0627\u0644\u0634\u062D\u0646: \u064A\u062A\u062D\u062F\u062F \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628\n"
+      + "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0641\u0631\u0639\u064A: " + money(sub) + "\n"
+      + "\u0627\u0644\u0634\u062D\u0646 \u0644\u0644\u0645\u0646\u0632\u0644: " + money(fee) + "\n"
+      + "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A: " + money(total) + "\n"
       + "\u0627\u0644\u062F\u0641\u0639: \u0643\u0627\u0634 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645\n\n"
       + "\u0627\u0644\u0627\u0633\u0645: " + v("name") + "\n"
       + "\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644: " + v("phone") + "\n"

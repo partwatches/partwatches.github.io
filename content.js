@@ -311,6 +311,43 @@ window.PART = {
     // set it to 0 to switch the sale off: no badge and no struck-through price, current prices stay.
     salePercent: 10,
 
+    // الشحن — التوصيل للمنزل بس، لحد 2 كيلو. غيّر الرقم اللي جنب المحافظة وبس.
+    // shipping — home delivery only, up to 2 kg. Change the number next to a governorate to update it.
+    shipping: {
+      note: "توصيل للمنزل — لحد 2 كيلو",
+      areas: [
+        { name: "القاهرة", price: 80 },
+        { name: "الجيزة", price: 80 },
+        { name: "مدن جديدة / أطراف القاهرة والجيزة (أكتوبر، التجمع، الرحاب، مدينتي، الشروق، العبور، الشيخ زايد)", price: 100 },
+        { name: "الإسكندرية", price: 90 },
+        { name: "القليوبية", price: 90 },
+        // الشرقية — سعرها لوحدها، غيّر الرقم هنا وبس لو اتغيّر.
+        { name: "الشرقية", price: 80 },
+        { name: "الدقهلية", price: 90 },
+        { name: "البحيرة", price: 90 },
+        { name: "الغربية", price: 90 },
+        { name: "المنوفية", price: 90 },
+        { name: "كفر الشيخ", price: 90 },
+        { name: "دمياط", price: 90 },
+        { name: "بورسعيد", price: 100 },
+        { name: "السويس", price: 100 },
+        { name: "الإسماعيلية", price: 100 },
+        { name: "الفيوم", price: 125 },
+        { name: "بني سويف", price: 125 },
+        { name: "المنيا", price: 125 },
+        { name: "أسيوط", price: 125 },
+        { name: "سوهاج", price: 125 },
+        { name: "قنا", price: 140 },
+        { name: "الأقصر", price: 140 },
+        { name: "أسوان", price: 140 },
+        { name: "شمال سيناء", price: 205 },
+        { name: "جنوب سيناء", price: 205 },
+        { name: "البحر الأحمر", price: 205 },
+        { name: "مطروح", price: 205 },
+        { name: "الوادي الجديد", price: 205 }
+      ]
+    },
+
     // لينك الانستجرام / Instagram link
     instagram: "https://instagram.com/part.watches",
 
