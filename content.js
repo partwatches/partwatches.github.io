@@ -311,6 +311,12 @@ window.PART = {
     // set it to 0 to switch the sale off: no badge and no struck-through price, current prices stay.
     salePercent: 10,
 
+    // السطر اللي بيظهر تحت السعر في كل كارت: إيه اللي بييجي مع الأوردر.
+    // عايز تغيّره؟ غيّر الكلام اللي بين علامتين التنصيص بس. سيبها فاضية "" وهيختفي السطر.
+    // the line under the price on every card: what comes with the order.
+    // change only the text between the quotes; leave it empty "" to hide the line.
+    orderIncludes: "كل أوردر بييجي: الساعة + البوكس + الشنطة + بطارية زيادة",
+
     // الشحن — التوصيل للمنزل بس، لحد 2 كيلو. غيّر الرقم اللي جنب المحافظة وبس.
     // shipping — home delivery only, up to 2 kg. Change the number next to a governorate to update it.
     shipping: {
