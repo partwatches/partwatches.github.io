@@ -343,12 +343,10 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .wm-thumbs img{width:100%;height:100%;object-fit:contain}
 .wm-body{padding:40px 40px 44px}
 .wm-name{font-family:var(--serif);font-size:2.1rem;letter-spacing:.01em;line-height:1.2;color:var(--cream);margin:0 0 12px}
-.wm-price{font-size:1.2rem;letter-spacing:.01em;color:var(--gold-light);margin:0 0 12px;font-family:'Amiri',Georgia,serif}
+.wm-price{font-size:1.2rem;letter-spacing:.01em;color:var(--gold-light);margin:0 0 22px;font-family:'Amiri',Georgia,serif}
 .wm-price .was{font-size:.75em;color:rgba(246,239,228,.45);text-decoration:line-through;margin-left:12px}
 .wm-price .sale-badge{vertical-align:middle;margin-left:12px;font-size:9.5px}
-.wm-inc{margin:0 0 24px}
-.wm-inc p{font-size:.9rem;line-height:1.85;color:rgba(246,239,228,.82);direction:rtl;text-align:right;margin:0}
-.wm-inc p + p{margin-top:5px}
+.wm-specs td.wm-ar{text-align:right}
 .wm-desc{font-size:.95rem;line-height:1.9;color:rgba(246,239,228,.68);margin:0 0 28px}
 .wm-specs{width:100%;border-collapse:collapse;margin:0 0 30px}
 .wm-specs th,.wm-specs td{text-align:left;padding:11px 0;border-bottom:1px solid rgba(201,162,75,.12);vertical-align:top;font-weight:400}
@@ -478,7 +476,6 @@ body.lb-open{overflow:hidden}
       <div class="wm-body">
         <h3 class="wm-name" id="wm-name"></h3>
         <p class="wm-price" id="wm-price"></p>
-        <div class="wm-inc" id="wm-inc"><p id="wm-inc-items" dir="rtl"></p><p id="wm-inc-warranty" dir="rtl"></p></div>
         <p class="wm-desc" id="wm-desc"></p>
         <table class="wm-specs"><tbody id="wm-specs"></tbody></table>
         <div class="wm-actions" id="wm-actions"></div>
@@ -503,8 +500,8 @@ body.lb-open{overflow:hidden}
   var DATA = window.PART || { site: {}, watches: [] };
   var SITE = DATA.site || {};
   var SALE = Number(SITE.salePercent) || 0;   /* 0 = no sale: no badge, no struck-through price */
-  var INC = SITE.orderIncludes || "";   /* what comes with the order, shown in the detail view */
-  var WARRANTY = SITE.orderWarranty || "";   /* the warranty line under it */
+  var INC = SITE.orderIncludes || "";   /* what comes with the order: the Includes row in the spec table */
+  var WARRANTY = SITE.orderWarranty || "";   /* the Warranty row under it */
   var WATCHES = (DATA.watches || []).slice(0, 8);
 
   /* ---------- dial (only while no logo is set) ---------- */
@@ -604,8 +601,6 @@ body.lb-open{overflow:hidden}
   var thumbs = document.getElementById("wm-thumbs");
   var elName = document.getElementById("wm-name");
   var elPrice = document.getElementById("wm-price");
-  var elIncItems = document.getElementById("wm-inc-items");
-  var elIncWarranty = document.getElementById("wm-inc-warranty");
   var elDesc = document.getElementById("wm-desc");
   var elSpecs = document.getElementById("wm-specs");
   var elActions = document.getElementById("wm-actions");
@@ -686,12 +681,12 @@ body.lb-open{overflow:hidden}
     elPrice.innerHTML = '<span class="now" dir="rtl">' + (w.price || "") + '</span>' +
       (SALE > 0 && w.was ? '<s class="was" dir="rtl">' + w.was + '</s>' : '') +
       (SALE > 0 ? '<span class="sale-badge">Sale ' + SALE + '%</span>' : '');
-    if (elIncItems) { elIncItems.textContent = INC || ""; elIncItems.style.display = INC ? "" : "none"; }
-    if (elIncWarranty) { elIncWarranty.textContent = WARRANTY || ""; elIncWarranty.style.display = WARRANTY ? "" : "none"; }
     elDesc.textContent = w.description || "";
     var rows = "";
     var specs = w.specs || {};
     for (var k in specs) { if (Object.prototype.hasOwnProperty.call(specs, k)) rows += '<tr><th>' + k + '</th><td>' + specs[k] + '</td></tr>'; }
+    if (INC) rows += '<tr><th>Includes</th><td class="wm-ar" dir="rtl">' + INC + '</td></tr>';
+    if (WARRANTY) rows += '<tr><th>Warranty</th><td class="wm-ar" dir="rtl">' + WARRANTY + '</td></tr>';
     elSpecs.innerHTML = rows;
     var acts = "";
     if (SITE.whatsapp) {
