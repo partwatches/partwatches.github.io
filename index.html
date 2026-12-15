@@ -346,7 +346,9 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .wm-price{font-size:1.2rem;letter-spacing:.01em;color:var(--gold-light);margin:0 0 22px;font-family:'Amiri',Georgia,serif}
 .wm-price .was{font-size:.75em;color:rgba(246,239,228,.45);text-decoration:line-through;margin-left:12px}
 .wm-price .sale-badge{vertical-align:middle;margin-left:12px;font-size:9.5px}
-.wm-specs td.wm-ar{text-align:right}
+.wm-specs td.wm-ar{text-align:right;font-family:'Amiri',Georgia,serif;font-size:1.02rem;line-height:1.95;color:rgba(246,239,228,.86);padding-top:14px;padding-bottom:14px}
+.wm-specs td.wm-ar .wm-ar-line{display:block}
+.wm-specs td.wm-ar .wm-ar-line + .wm-ar-line{margin-top:6px}
 .wm-desc{font-size:.95rem;line-height:1.9;color:rgba(246,239,228,.68);margin:0 0 28px}
 .wm-specs{width:100%;border-collapse:collapse;margin:0 0 30px}
 .wm-specs th,.wm-specs td{text-align:left;padding:11px 0;border-bottom:1px solid rgba(201,162,75,.12);vertical-align:top;font-weight:400}
@@ -688,7 +690,10 @@ body.lb-open{overflow:hidden}
     var boxLines = [];
     if (INC) boxLines.push(INC);
     if (WARRANTY) boxLines.push(WARRANTY);
-    if (boxLines.length) rows += '<tr><th>Includes</th><td class="wm-ar" dir="rtl">' + boxLines.join("<br>") + '</td></tr>';
+    if (boxLines.length) {
+      var boxCell = boxLines.map(function (t) { return '<span class="wm-ar-line">' + t + '</span>'; }).join("");
+      rows += '<tr><th>Includes</th><td class="wm-ar" dir="rtl">' + boxCell + '</td></tr>';
+    }
     elSpecs.innerHTML = rows;
     var acts = "";
     if (SITE.whatsapp) {

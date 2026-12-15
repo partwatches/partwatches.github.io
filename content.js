@@ -321,7 +321,7 @@ window.PART = {
     // عايز تغيّره؟ غيّر الكلام اللي بين علامتين التنصيص بس. سيبها فاضية "" وهيختفي السطر.
     // the warranty line under the order line in the watch detail view.
     // change only the text between the quotes; leave it empty "" to hide the line.
-    orderWarranty: "ضمان ضد عيوب الصناعة — بنستبدل أي ساعة فيها عيب",
+    orderWarranty: "ضمان ضد عيوب الصناعة",
 
     // الشحن — التوصيل للمنزل بس، لحد 2 كيلو. غيّر الرقم اللي جنب المحافظة وبس.
     // shipping — home delivery only, up to 2 kg. Change the number next to a governorate to update it.
