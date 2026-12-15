@@ -685,8 +685,10 @@ body.lb-open{overflow:hidden}
     var rows = "";
     var specs = w.specs || {};
     for (var k in specs) { if (Object.prototype.hasOwnProperty.call(specs, k)) rows += '<tr><th>' + k + '</th><td>' + specs[k] + '</td></tr>'; }
-    if (INC) rows += '<tr><th>Includes</th><td class="wm-ar" dir="rtl">' + INC + '</td></tr>';
-    if (WARRANTY) rows += '<tr><th>Warranty</th><td class="wm-ar" dir="rtl">' + WARRANTY + '</td></tr>';
+    var boxLines = [];
+    if (INC) boxLines.push(INC);
+    if (WARRANTY) boxLines.push(WARRANTY);
+    if (boxLines.length) rows += '<tr><th>Includes</th><td class="wm-ar" dir="rtl">' + boxLines.join("<br>") + '</td></tr>';
     elSpecs.innerHTML = rows;
     var acts = "";
     if (SITE.whatsapp) {
