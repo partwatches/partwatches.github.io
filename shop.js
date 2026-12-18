@@ -680,11 +680,12 @@
 /* ==========================================================================
    بلوك الخصم في الهيرو  /  the sale block in the hero
    بيظهر تحت اللوجو أول ما حد يفتح الموقع، والعداد بيشتغل لوحده.
-   العداد بيبدأ من يوم و16 ساعة و18 دقيقة كل مرة الصفحة تتفتح، وبيعدّ لتحت
-   وهو مفتوح بس — مش مربوط بميعاد حقيقي ومفيش تخزين.
+   العداد بيبدأ من يوم و16 ساعة و18 دقيقة. أول زيارة بتتسجل في المتصفح،
+   ولو رجع يفتح تاني في خلال ساعة بيكمّل من نفس الرقم. بعد ساعة بيبدأ من الأول.
    Sits under the logo from the moment the page opens, with a live countdown.
-   The timer starts at 1 day 16 hours 18 minutes on every page load and counts
-   down only while the page is open. No real deadline, nothing stored.
+   The first visit is stamped in localStorage: coming back within an hour
+   carries the count on, coming back after an hour starts again at 1/16/18.
+   Per device only, no server, no real deadline.
    ========================================================================== */
 (function () {
   "use strict";
@@ -694,10 +695,22 @@
 
   var pct = Number(S.percent) || 25;
 
-  /* العداد بيبدأ من 1 يوم 16 ساعة 18 دقيقة كل مرة الصفحة تتفتح
-     1 day 16 hours 18 minutes, reset on every page load, counted down locally */
+  /* العداد بيبدأ من 1 يوم 16 ساعة 18 دقيقة.
+     أول زيارة بتتسجل في localStorage، ولو رجع في خلال ساعة بيكمّل من نفس الرقم.
+     1 day 16 hours 18 minutes. The first visit is stamped in localStorage and
+     reused for one hour, so a return visit within the hour carries on. */
   var TOTAL_MS = ((1 * 24 + 16) * 3600 + 18 * 60) * 1000;
-  var startedAt = Date.now();
+  var STORE_KEY = "partOfferTimerStart";
+  var WINDOW_MS = 60 * 60 * 1000;
+  var startedAt = (function () {
+    var now = Date.now(), saved = 0;
+    try { saved = parseInt(window.localStorage.getItem(STORE_KEY), 10) || 0; } catch (e) { saved = 0; }
+    if (!saved || saved > now || now - saved > WINDOW_MS) {
+      try { window.localStorage.setItem(STORE_KEY, String(now)); } catch (e) {}
+      return now;
+    }
+    return saved;
+  })();
 
   var css = document.createElement("style");
   css.id = "part-offer-style";
