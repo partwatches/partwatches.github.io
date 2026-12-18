@@ -680,19 +680,24 @@
 /* ==========================================================================
    بلوك الخصم في الهيرو  /  the sale block in the hero
    بيظهر تحت اللوجو أول ما حد يفتح الموقع، والعداد بيشتغل لوحده.
-   العرض بيفضل شغال لحد ما يتقفل بإيد — العداد بيوقف على صفر بس.
+   العداد بيبدأ من يوم و16 ساعة و18 دقيقة كل مرة الصفحة تتفتح، وبيعدّ لتحت
+   وهو مفتوح بس — مش مربوط بميعاد حقيقي ومفيش تخزين.
    Sits under the logo from the moment the page opens, with a live countdown.
-   The offer stays up until it is closed by hand; the timer just floors at zero.
+   The timer starts at 1 day 16 hours 18 minutes on every page load and counts
+   down only while the page is open. No real deadline, nothing stored.
    ========================================================================== */
 (function () {
   "use strict";
 
   var S = window.PART_SALE;
-  if (!S || !S.endsAt) return;
-  var end = Date.parse(S.endsAt);
-  if (isNaN(end)) return;
+  if (!S) return;
 
   var pct = Number(S.percent) || 25;
+
+  /* العداد بيبدأ من 1 يوم 16 ساعة 18 دقيقة كل مرة الصفحة تتفتح
+     1 day 16 hours 18 minutes, reset on every page load, counted down locally */
+  var TOTAL_MS = ((1 * 24 + 16) * 3600 + 18 * 60) * 1000;
+  var startedAt = Date.now();
 
   var css = document.createElement("style");
   css.id = "part-offer-style";
@@ -767,11 +772,13 @@
   }
   function tick() {
     /* العداد بيقف على صفر، والعرض بيفضل شغال / the timer floors at zero, the offer stays up */
-    var left = Math.max(0, end - Date.now());
-    var t = Math.floor(left / 1000);
-    setNum(dEl, Math.floor(t / 86400));
-    setNum(hEl, Math.floor((t % 86400) / 3600));
-    setNum(mEl, Math.floor((t % 3600) / 60));
+    var left = Math.max(0, TOTAL_MS - (Date.now() - startedAt));
+    /* الدقايق بتتقرب لفوق عشان تبدأ 18 وتنزل بعد دقيقة كاملة
+       minutes round up so it starts at 18 and drops after a full minute */
+    var totalMin = Math.ceil(left / 60000);
+    setNum(dEl, Math.floor(totalMin / 1440));
+    setNum(hEl, Math.floor((totalMin % 1440) / 60));
+    setNum(mEl, totalMin % 60);
   }
 
   function start() {
