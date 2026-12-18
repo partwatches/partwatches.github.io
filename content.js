@@ -37,10 +37,10 @@ window.PART = {
       name: "Rolex Land Dweller",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "460 ج.م",
+      price: "405 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "510 ج.م",
+      was: "540 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Stainless steel • clear dial details • an everyday design",
@@ -74,10 +74,10 @@ window.PART = {
       name: "OMEGA Worldtimer",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "750 ج.م",
+      price: "638 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "830 ج.م",
+      was: "850 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Dark dial • quiet gold accents • clear hands",
@@ -108,10 +108,10 @@ window.PART = {
       name: "Rolex Milgauss",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "560 ج.م",
+      price: "495 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "620 ج.م",
+      was: "660 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Modern and quiet • clear glass • steady presence",
@@ -140,10 +140,10 @@ window.PART = {
       name: "Dweller Carbon",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "250 ج.م",
+      price: "225 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "280 ج.م",
+      was: "300 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Classic and balanced • easy to read • made for occasions",
@@ -177,10 +177,10 @@ window.PART = {
       name: "Rolex Datejust",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "300 ج.م",
+      price: "270 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "330 ج.م",
+      was: "360 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Fine details • balanced case • comfortable every day",
@@ -209,10 +209,10 @@ window.PART = {
       name: "Rolex Blue Ocean",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "560 ج.م",
+      price: "495 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "620 ج.م",
+      was: "660 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Elegant dark look • bold hands • clear presence",
@@ -243,10 +243,10 @@ window.PART = {
       name: "Patek Philippe",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "420 ج.م",
+      price: "398 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "470 ج.م",
+      was: "530 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Simple modern design • light on the wrist • practical",
@@ -309,7 +309,7 @@ window.PART = {
     // عايز تقفل السيل؟ خلّي الرقم 0 — البادج والسعر المشطوب هيختفوا، والسعر الحالي يفضل زي ما هو.
     // the sale percentage shown in the badge on every watch.
     // set it to 0 to switch the sale off: no badge and no struck-through price, current prices stay.
-    salePercent: 10,
+    salePercent: 25,
 
     // السطر اللي بيظهر تحت السعر في كل كارت: إيه اللي بييجي مع الأوردر.
     // عايز تغيّره؟ غيّر الكلام اللي بين علامتين التنصيص بس. سيبها فاضية "" وهيختفي السطر.
@@ -384,3 +384,31 @@ window.PART = {
     }
   }
 };
+
+/* ==========================================================================
+   الخصم  /  THE SALE
+   الخصم شغّال لحد التاريخ اللي تحت. بعد كده الموقع بيرجّع سعر قبل الخصم
+   لوحده، والبادج والسعر المشطوب بيختفوا — من غير ما تلمس حاجة.
+   The sale runs until the time below. After it, the site puts the pre-discount
+   price back by itself and the badge and the struck-through price disappear.
+
+   التاريخ بتوقيت جرينتش (UTC). 18:00 UTC = 8:00 مساءً بتوقيت القاهرة.
+   The time is UTC. 18:00 UTC = 8:00 PM in Cairo.
+   ========================================================================== */
+window.PART_SALE = {
+  percent: 25,
+  endsAt: "2026-12-20T18:00:00Z"
+};
+
+(function () {
+  var S = window.PART_SALE, P = window.PART;
+  if (!S || !P || !P.site) return;
+  var end = Date.parse(S.endsAt);
+  if (isNaN(end) || Date.now() >= end) {
+    /* الخصم خلص: السعر القديم يرجع، والبادج يتقفل / sale over: base price back, badge off */
+    (P.watches || []).forEach(function (w) {
+      if (w && w.was) { w.price = w.was; delete w.was; }
+    });
+    P.site.salePercent = 0;
+  }
+})();
