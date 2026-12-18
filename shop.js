@@ -677,12 +677,12 @@
   else init();
 })();
 
-
 /* ==========================================================================
-   شريط الخصم + العدّاد  /  sale bar + countdown
-   بيظهر أول ما حد يفتح الموقع، وبيختفي لوحده بعد وقت الخصم في content.js.
-   Shows as soon as someone opens the site, and disappears on its own when the
-   end time in content.js has passed.
+   بلوك الخصم في الهيرو  /  the sale block in the hero
+   بيظهر تحت اللوجو أول ما حد يفتح الموقع، والعداد بيشتغل لوحده.
+   بيتشال لوحده بعد وقت الخصم اللي في content.js.
+   Sits under the logo from the moment the page opens, with a live countdown.
+   It removes itself when the end time in content.js has passed.
    ========================================================================== */
 (function () {
   "use strict";
@@ -695,53 +695,54 @@
   var pct = Number(S.percent) || 25;
 
   var css = document.createElement("style");
-  css.id = "part-sale-style";
+  css.id = "part-offer-style";
   css.textContent = [
-    ":root{--part-sale-h:44px}",
-    ".part-sale{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:center;",
-    "gap:22px;padding:9px 18px;background:linear-gradient(180deg,#43101F 0%,#2A0710 60%,#1E040B 100%);",
-    "border-bottom:1px solid rgba(201,162,75,.5);box-shadow:0 8px 26px rgba(0,0,0,.45);",
-    "font-family:Jost,system-ui,sans-serif;color:#E8CF95;direction:rtl;text-align:center;line-height:1}",
-    ".part-sale::before{content:'';position:absolute;inset:0;pointer-events:none;",
-    "background:radial-gradient(120% 180% at 50% -40%,rgba(201,162,75,.18),transparent 62%)}",
-    ".part-sale__msg{font-size:13.5px;letter-spacing:.01em;color:#F3E2B6;position:relative}",
-    ".part-sale__msg b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:21px;",
-    "letter-spacing:.02em;color:#FFF0C9;margin:0 3px;vertical-align:-2px}",
-    ".part-sale__clock{display:flex;align-items:center;gap:7px;direction:ltr;position:relative}",
-    ".part-sale__lbl{font-size:10.5px;letter-spacing:.16em;color:rgba(232,207,149,.62);direction:rtl}",
-    ".part-sale__dig{font-family:Jost,system-ui,sans-serif;font-size:15.5px;font-weight:400;letter-spacing:.1em;",
-    "color:#FFF6DE;background:rgba(201,162,75,.13);border:1px solid rgba(201,162,75,.38);border-radius:3px;",
-    "padding:3px 8px;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}",
-    ".part-sale__sep{color:rgba(232,207,149,.9);font-size:15px;font-weight:300;margin:0 -1px}",
-    "body.part-sale-on .site-header{top:var(--part-sale-h)}",
-    "@media (max-width:700px){.part-sale{gap:10px;padding:8px 10px}.part-sale__msg{font-size:12px}",
-    ".part-sale__msg b{font-size:17px}.part-sale__lbl{display:none}.part-sale__dig{font-size:14px;padding:3px 6px;min-width:2em}}"
+    /* the logo shrinks a little so the offer fits under it on one screen */
+    ".hero-logo{max-width:min(100%,380px)!important}",
+    "@media(max-width:900px){.hero-logo{max-width:min(100%,250px)!important}}",
+    ".part-offer{display:flex;flex-direction:column;align-items:center;text-align:center;",
+    "gap:6px;margin-top:4px;position:relative;z-index:3}",
+    ".part-offer__big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;line-height:.78;",
+    "letter-spacing:-.012em;background:linear-gradient(180deg,#FFF4CE 0%,#E9C87F 34%,#BE8C3C 58%,#F4DFA6 100%);",
+    "-webkit-background-clip:text;background-clip:text;color:transparent;",
+    "filter:drop-shadow(0 8px 22px rgba(201,162,75,.22));font-size:clamp(66px,7.4vw,120px)}",
+    "@media(max-width:900px){.part-offer__big{font-size:clamp(64px,20vw,96px)}}",
+    ".part-offer__ar{font-family:'Amiri',serif;font-weight:700;color:#F0D79A;",
+    "font-size:clamp(17px,1.7vw,24px);margin-top:10px;letter-spacing:0}",
+    ".part-offer__en{font-family:Jost,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;",
+    "color:rgba(240,215,154,.72);margin-top:9px;text-transform:uppercase}",
+    ".part-offer__clock{display:flex;align-items:center;gap:9px;direction:ltr;margin-top:12px}",
+    ".part-offer__dig{font-family:Jost,system-ui,sans-serif;font-size:clamp(17px,1.6vw,21px);letter-spacing:.1em;",
+    "color:#FFF6DE;background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.42);border-radius:3px;",
+    "padding:5px 11px;min-width:2.5em;text-align:center;font-variant-numeric:tabular-nums}",
+    ".part-offer__sep{color:rgba(232,207,149,.9);font-size:18px}",
+    "@media(max-width:900px){.hero{padding-top:92px!important;padding-bottom:34px!important}",
+    ".part-offer__dig{font-size:17px;padding:4px 8px;min-width:2.2em}",
+    ".hero-inner{gap:24px!important}.part-offer__clock{gap:6px;margin-top:10px}}",
+    "@media(max-width:900px) and (min-height:900px){.hero-logo{max-width:min(100%,300px)!important}}"
   ].join("");
   document.head.appendChild(css);
 
-  var bar = document.createElement("div");
-  bar.className = "part-sale";
-  bar.setAttribute("role", "status");
-  bar.innerHTML =
-    '<span class="part-sale__msg">خصم <b>' + pct + '%</b> على كل الساعات</span>' +
-    '<span class="part-sale__clock"><span class="part-sale__lbl">ينتهي خلال</span>' +
-    '<span class="part-sale__dig" id="part-sale-h">--</span><span class="part-sale__sep">:</span>' +
-    '<span class="part-sale__dig" id="part-sale-m">--</span><span class="part-sale__sep">:</span>' +
-    '<span class="part-sale__dig" id="part-sale-s">--</span></span>';
+  var box = document.createElement("div");
+  box.className = "part-offer";
+  box.setAttribute("role", "status");
+  box.innerHTML =
+    '<span class="part-offer__big">' + pct + '%</span>' +
+    '<span class="part-offer__big">OFF</span>' +
+    '<span class="part-offer__ar">\u062e\u0635\u0645 \u0662\u0665\u066a \u0644\u0645\u062f\u0629 \u0664\u0668 \u0633\u0627\u0639\u0629</span>' +
+    '<span class="part-offer__en">48 hours only</span>' +
+    '<span class="part-offer__clock">' +
+      '<span class="part-offer__dig" id="part-offer-h">--</span><span class="part-offer__sep">:</span>' +
+      '<span class="part-offer__dig" id="part-offer-m">--</span><span class="part-offer__sep">:</span>' +
+      '<span class="part-offer__dig" id="part-offer-s">--</span>' +
+    '</span>';
 
-  function mount() {
-    document.body.insertBefore(bar, document.body.firstChild);
-    document.body.classList.add("part-sale-on");
-    document.documentElement.style.setProperty("--part-sale-h", bar.offsetHeight + "px");
-  }
-
-  var hh = null, mm = null, ss = null;
+  var hh, mm, ss;
   function pad(n) { return (n < 10 ? "0" : "") + n; }
 
   function tick() {
     var left = end - Date.now();
     if (left <= 0) {
-      /* خلص الوقت: نرجّع الأسعار القديمة ونشيل الشريط / time is up: revert and reload */
       try {
         (window.PART && window.PART.watches || []).forEach(function (w) {
           if (w && w.was) { w.price = w.was; delete w.was; }
@@ -758,10 +759,14 @@
   }
 
   function start() {
-    mount();
-    hh = document.getElementById("part-sale-h");
-    mm = document.getElementById("part-sale-m");
-    ss = document.getElementById("part-sale-s");
+    var logo = document.getElementById("hero-logo");
+    var host = (logo && logo.parentNode) ? logo.parentNode : document.querySelector(".hero-visual");
+    if (!host) return;
+    if (logo && logo.nextSibling) host.insertBefore(box, logo.nextSibling);
+    else host.appendChild(box);
+    hh = document.getElementById("part-offer-h");
+    mm = document.getElementById("part-offer-m");
+    ss = document.getElementById("part-offer-s");
     tick();
     setInterval(tick, 1000);
   }
