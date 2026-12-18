@@ -387,10 +387,9 @@ window.PART = {
 
 /* ==========================================================================
    الخصم  /  THE SALE
-   الخصم شغّال لحد التاريخ اللي تحت. بعد كده الموقع بيرجّع سعر قبل الخصم
-   لوحده، والبادج والسعر المشطوب بيختفوا — من غير ما تلمس حاجة.
-   The sale runs until the time below. After it, the site puts the pre-discount
-   price back by itself and the badge and the struck-through price disappear.
+   الخصم بيفضل شغال لحد ما يتقفل بإيد. التاريخ اللي تحت بيحرّك العداد بس.
+   The sale stays live until it is closed by hand. The time below only drives
+   the countdown on the hero.
 
    التاريخ بتوقيت جرينتش (UTC). 18:00 UTC = 8:00 مساءً بتوقيت القاهرة.
    The time is UTC. 18:00 UTC = 8:00 PM in Cairo.
@@ -400,15 +399,6 @@ window.PART_SALE = {
   endsAt: "2026-12-20T18:00:00Z"
 };
 
-(function () {
-  var S = window.PART_SALE, P = window.PART;
-  if (!S || !P || !P.site) return;
-  var end = Date.parse(S.endsAt);
-  if (isNaN(end) || Date.now() >= end) {
-    /* الخصم خلص: السعر القديم يرجع، والبادج يتقفل / sale over: base price back, badge off */
-    (P.watches || []).forEach(function (w) {
-      if (w && w.was) { w.price = w.was; delete w.was; }
-    });
-    P.site.salePercent = 0;
-  }
-})();
+/* مفيش رجوع تلقائي: العرض بيفضل شغال لحد ما يتقفل بإيد.
+   No automatic revert: the offer stays live until it is closed by hand.
+   The timestamp above only drives the countdown on the hero. */

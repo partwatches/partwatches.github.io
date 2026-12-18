@@ -680,9 +680,9 @@
 /* ==========================================================================
    بلوك الخصم في الهيرو  /  the sale block in the hero
    بيظهر تحت اللوجو أول ما حد يفتح الموقع، والعداد بيشتغل لوحده.
-   بيتشال لوحده بعد وقت الخصم اللي في content.js.
+   العرض بيفضل شغال لحد ما يتقفل بإيد — العداد بيوقف على صفر بس.
    Sits under the logo from the moment the page opens, with a live countdown.
-   It removes itself when the end time in content.js has passed.
+   The offer stays up until it is closed by hand; the timer just floors at zero.
    ========================================================================== */
 (function () {
   "use strict";
@@ -690,7 +690,7 @@
   var S = window.PART_SALE;
   if (!S || !S.endsAt) return;
   var end = Date.parse(S.endsAt);
-  if (isNaN(end) || Date.now() >= end) return;
+  if (isNaN(end)) return;
 
   var pct = Number(S.percent) || 25;
 
@@ -711,12 +711,21 @@
     "font-size:clamp(17px,1.7vw,24px);margin-top:10px;letter-spacing:0}",
     ".part-offer__en{font-family:Jost,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;",
     "color:rgba(240,215,154,.72);margin-top:9px;text-transform:uppercase}",
-    ".part-offer__left{font-family:'Amiri',serif;font-weight:700;color:#F0D79A;",
-    "font-size:clamp(18px,1.9vw,26px);line-height:1.35;margin-top:12px;direction:rtl;",
-    "min-height:1.4em;white-space:nowrap;font-variant-numeric:tabular-nums}",
-    "@media(max-width:900px){.hero{padding-top:92px!important;padding-bottom:34px!important}",
-    ".part-offer__left{font-size:clamp(17px,4.4vw,23px);margin-top:10px}",
-    ".hero-inner{gap:24px!important}}",
+    ".part-offer__timer{display:flex;align-items:flex-start;justify-content:center;gap:14px;",
+    "direction:rtl;margin-top:14px}",
+    ".part-offer__unit{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:76px}",
+    ".part-offer__num{font-family:'Amiri',serif;font-weight:700;color:#FFF6DE;",
+    "background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.42);border-radius:3px;",
+    "padding:6px 12px;min-width:76px;text-align:center;font-size:clamp(26px,3vw,38px);",
+    "line-height:1.08;font-variant-numeric:tabular-nums}",
+    ".part-offer__lbl{font-family:'Amiri',serif;font-weight:700;font-size:13px;",
+    "color:rgba(240,215,154,.85);letter-spacing:0}",
+    "@media(max-width:900px){.hero{padding-top:88px!important;padding-bottom:74px!important}",
+    ".part-offer__timer{gap:9px;margin-top:12px}",
+    ".part-offer__unit{min-width:62px;gap:6px}",
+    ".part-offer__num{min-width:62px;font-size:24px;padding:5px 8px}",
+    ".part-offer__lbl{font-size:12px}",
+    ".hero-inner{gap:20px!important}}",
     "@media(max-width:900px) and (min-height:900px){.hero-logo{max-width:min(100%,300px)!important}}"
   ].join("");
   document.head.appendChild(css);
@@ -729,55 +738,33 @@
     '<span class="part-offer__big">OFF</span>' +
     '<span class="part-offer__ar">\u062e\u0635\u0645 \u0662\u0665\u066a \u0644\u0645\u062f\u0629 \u0664\u0668 \u0633\u0627\u0639\u0629</span>' +
     '<span class="part-offer__en">48 hours only</span>' +
-    '<span class="part-offer__left" id="part-offer-left" aria-live="polite"></span>';
+    '<div class="part-offer__timer">' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-d">\u0660</span>' +
+        '<span class="part-offer__lbl">\u064a\u0648\u0645</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-h">\u0660</span>' +
+        '<span class="part-offer__lbl">\u0633\u0627\u0639\u0629</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-m">\u0660</span>' +
+        '<span class="part-offer__lbl">\u062f\u0642\u064a\u0642\u0629</span></div>' +
+    '</div>';
 
   var AR_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
   function arNum(n) {
     return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(Number(d)); });
   }
-  /* Arabic counted-noun forms: 1, 2, 3-10, 11+ */
-  var UNITS = [
-    { one: "\u064a\u0648\u0645", two: "\u064a\u0648\u0645\u064a\u0646", few: "\u0623\u064a\u0627\u0645", many: "\u064a\u0648\u0645\u064b\u0627" },
-    { one: "\u0633\u0627\u0639\u0629", two: "\u0633\u0627\u0639\u062a\u064a\u0646", few: "\u0633\u0627\u0639\u0627\u062a", many: "\u0633\u0627\u0639\u0629" },
-    { one: "\u062f\u0642\u064a\u0642\u0629", two: "\u062f\u0642\u064a\u0642\u062a\u064a\u0646", few: "\u062f\u0642\u0627\u0626\u0642", many: "\u062f\u0642\u064a\u0642\u0629" }
-  ];
-  function unitText(n, f) {
-    if (n === 1) return f.one;
-    if (n === 2) return f.two;
-    if (n >= 3 && n <= 10) return arNum(n) + " " + f.few;
-    return arNum(n) + " " + f.many;
-  }
-  function sentence(ms) {
-    var t = Math.floor(ms / 1000);
-    var d = Math.floor(t / 86400);
-    var h = Math.floor((t % 86400) / 3600);
-    var m = Math.floor((t % 3600) / 60);
-    var parts = [];
-    if (d > 0) parts.push(unitText(d, UNITS[0]));
-    if (h > 0) parts.push(unitText(h, UNITS[1]));
-    if (m > 0) parts.push(unitText(m, UNITS[2]));
-    if (!parts.length) return "\u0641\u0627\u0636\u0644 \u0623\u0642\u0644 \u0645\u0646 \u062f\u0642\u064a\u0642\u0629";
-    return "\u0641\u0627\u0636\u0644 " + parts.join(" \u0648 ");
-  }
 
-  var leftEl, lastText = "";
+  var dEl, hEl, mEl;
+  function setNum(el, n) {
+    if (!el) return;
+    var v = arNum(n);
+    if (el.textContent !== v) el.textContent = v;
+  }
   function tick() {
-    var left = end - Date.now();
-    if (left <= 0) {
-      try {
-        (window.PART && window.PART.watches || []).forEach(function (w) {
-          if (w && w.was) { w.price = w.was; delete w.was; }
-        });
-        if (window.PART && window.PART.site) window.PART.site.salePercent = 0;
-      } catch (e) {}
-      location.reload();
-      return;
-    }
-    var txt = sentence(left);
-    if (txt !== lastText) {
-      lastText = txt;
-      if (leftEl) leftEl.textContent = txt;
-    }
+    /* العداد بيقف على صفر، والعرض بيفضل شغال / the timer floors at zero, the offer stays up */
+    var left = Math.max(0, end - Date.now());
+    var t = Math.floor(left / 1000);
+    setNum(dEl, Math.floor(t / 86400));
+    setNum(hEl, Math.floor((t % 86400) / 3600));
+    setNum(mEl, Math.floor((t % 3600) / 60));
   }
 
   function start() {
@@ -786,7 +773,9 @@
     if (!host) return;
     if (logo && logo.nextSibling) host.insertBefore(box, logo.nextSibling);
     else host.appendChild(box);
-    leftEl = document.getElementById("part-offer-left");
+    dEl = document.getElementById("part-offer-d");
+    hEl = document.getElementById("part-offer-h");
+    mEl = document.getElementById("part-offer-m");
     tick();
     setInterval(tick, 1000);
   }
