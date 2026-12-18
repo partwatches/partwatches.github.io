@@ -711,20 +711,26 @@
     "font-size:clamp(17px,1.7vw,24px);margin-top:10px;letter-spacing:0}",
     ".part-offer__en{font-family:Jost,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;",
     "color:rgba(240,215,154,.72);margin-top:9px;text-transform:uppercase}",
-    ".part-offer__timer{display:flex;align-items:flex-start;justify-content:center;gap:14px;",
-    "direction:rtl;margin-top:14px}",
-    ".part-offer__unit{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:76px}",
-    ".part-offer__num{font-family:'Amiri',serif;font-weight:700;color:#FFF6DE;",
-    "background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.42);border-radius:3px;",
-    "padding:6px 12px;min-width:76px;text-align:center;font-size:clamp(26px,3vw,38px);",
-    "line-height:1.08;font-variant-numeric:tabular-nums}",
-    ".part-offer__lbl{font-family:'Amiri',serif;font-weight:700;font-size:13px;",
-    "color:rgba(240,215,154,.85);letter-spacing:0}",
+    ".part-offer__timer{display:flex;align-items:flex-start;justify-content:center;gap:16px;",
+    "direction:ltr;margin-top:18px}",
+    ".part-offer__unit{display:flex;flex-direction:column;align-items:center;gap:9px;",
+    "min-width:104px;perspective:460px}",
+    ".part-offer__num{font-family:Jost,system-ui,sans-serif;font-weight:400;color:#FFFFFF;",
+    "background:rgba(74,14,26,.55);border:1px solid rgba(201,162,75,.55);border-radius:4px;",
+    "padding:10px 14px;min-width:104px;text-align:center;font-size:clamp(40px,4.6vw,58px);",
+    "line-height:1.02;letter-spacing:.02em;font-variant-numeric:tabular-nums;",
+    "box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,246,222,.12);",
+    "transform-origin:50% 50%;backface-visibility:hidden;will-change:transform}",
+    ".part-offer__num.flip{animation:partFlip .34s cubic-bezier(.2,.7,.3,1)}",
+    "@keyframes partFlip{0%{transform:rotateX(-86deg);opacity:.25}",
+    "62%{transform:rotateX(5deg);opacity:1}100%{transform:rotateX(0)}}",
+    ".part-offer__lbl{font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:12px;",
+    "letter-spacing:.24em;color:rgba(240,215,154,.85);text-transform:uppercase}",
     "@media(max-width:900px){.hero{padding-top:88px!important;padding-bottom:74px!important}",
-    ".part-offer__timer{gap:9px;margin-top:12px}",
-    ".part-offer__unit{min-width:62px;gap:6px}",
-    ".part-offer__num{min-width:62px;font-size:24px;padding:5px 8px}",
-    ".part-offer__lbl{font-size:12px}",
+    ".part-offer__timer{gap:10px;margin-top:14px}",
+    ".part-offer__unit{min-width:84px;gap:7px}",
+    ".part-offer__num{min-width:84px;font-size:34px;padding:8px 10px}",
+    ".part-offer__lbl{font-size:10px;letter-spacing:.18em}",
     ".hero-inner{gap:20px!important}}",
     "@media(max-width:900px) and (min-height:900px){.hero-logo{max-width:min(100%,300px)!important}}"
   ].join("");
@@ -739,24 +745,25 @@
     '<span class="part-offer__ar">\u062e\u0635\u0645 \u0662\u0665\u066a \u0644\u0645\u062f\u0629 \u0664\u0668 \u0633\u0627\u0639\u0629</span>' +
     '<span class="part-offer__en">48 hours only</span>' +
     '<div class="part-offer__timer">' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-d">\u0660</span>' +
-        '<span class="part-offer__lbl">\u064a\u0648\u0645</span></div>' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-h">\u0660</span>' +
-        '<span class="part-offer__lbl">\u0633\u0627\u0639\u0629</span></div>' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-m">\u0660</span>' +
-        '<span class="part-offer__lbl">\u062f\u0642\u064a\u0642\u0629</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-d">0</span>' +
+        '<span class="part-offer__lbl">Day</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-h">0</span>' +
+        '<span class="part-offer__lbl">Hour</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-m">0</span>' +
+        '<span class="part-offer__lbl">Minute</span></div>' +
     '</div>';
 
-  var AR_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
-  function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(Number(d)); });
-  }
-
   var dEl, hEl, mEl;
+  /* كل رقم بيتقلب لما يتغير / each digit flips into place when it changes */
   function setNum(el, n) {
     if (!el) return;
-    var v = arNum(n);
-    if (el.textContent !== v) el.textContent = v;
+    var v = String(n);
+    if (el.getAttribute("data-v") === v) return;
+    el.setAttribute("data-v", v);
+    el.textContent = v;
+    el.classList.remove("flip");
+    void el.offsetWidth;
+    el.classList.add("flip");
   }
   function tick() {
     /* العداد بيقف على صفر، والعرض بيفضل شغال / the timer floors at zero, the offer stays up */

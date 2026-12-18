@@ -387,16 +387,18 @@ window.PART = {
 
 /* ==========================================================================
    الخصم  /  THE SALE
-   الخصم بيفضل شغال لحد ما يتقفل بإيد. التاريخ اللي تحت بيحرّك العداد بس.
+   الخصم بيفضل شغال لحد ما يتقفل بإيد. التاريخ اللي تحت بيحرّك العداد بس،
+   والعداد بيقف على صفر — مفيش حاجة بتتقفل لوحدها.
    The sale stays live until it is closed by hand. The time below only drives
-   the countdown on the hero.
+   the countdown on the hero, and the countdown floors at zero. Nothing closes
+   itself.
 
    التاريخ بتوقيت جرينتش (UTC). 18:00 UTC = 8:00 مساءً بتوقيت القاهرة.
    The time is UTC. 18:00 UTC = 8:00 PM in Cairo.
    ========================================================================== */
 window.PART_SALE = {
   percent: 25,
-  endsAt: "2026-12-20T18:00:00Z"
+  endsAt: "2026-12-20T10:01:00Z"
 };
 
 /* مفيش رجوع تلقائي: العرض بيفضل شغال لحد ما يتقفل بإيد.
