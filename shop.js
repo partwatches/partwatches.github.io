@@ -712,7 +712,7 @@
     ".part-sale__dig{font-family:Jost,system-ui,sans-serif;font-size:15.5px;font-weight:400;letter-spacing:.1em;",
     "color:#FFF6DE;background:rgba(201,162,75,.13);border:1px solid rgba(201,162,75,.38);border-radius:3px;",
     "padding:3px 8px;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}",
-    ".part-sale__sep{color:rgba(232,207,149,.55);font-size:13px}",
+    ".part-sale__sep{color:rgba(232,207,149,.9);font-size:15px;font-weight:300;margin:0 -1px}",
     "body.part-sale-on .site-header{top:var(--part-sale-h)}",
     "@media (max-width:700px){.part-sale{gap:10px;padding:8px 10px}.part-sale__msg{font-size:12px}",
     ".part-sale__msg b{font-size:17px}.part-sale__lbl{display:none}.part-sale__dig{font-size:14px;padding:3px 6px;min-width:2em}}"
