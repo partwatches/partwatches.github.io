@@ -711,14 +711,12 @@
     "font-size:clamp(17px,1.7vw,24px);margin-top:10px;letter-spacing:0}",
     ".part-offer__en{font-family:Jost,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;",
     "color:rgba(240,215,154,.72);margin-top:9px;text-transform:uppercase}",
-    ".part-offer__clock{display:flex;align-items:center;gap:9px;direction:ltr;margin-top:12px}",
-    ".part-offer__dig{font-family:Jost,system-ui,sans-serif;font-size:clamp(17px,1.6vw,21px);letter-spacing:.1em;",
-    "color:#FFF6DE;background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.42);border-radius:3px;",
-    "padding:5px 11px;min-width:2.5em;text-align:center;font-variant-numeric:tabular-nums}",
-    ".part-offer__sep{color:rgba(232,207,149,.9);font-size:18px}",
+    ".part-offer__left{font-family:'Amiri',serif;font-weight:700;color:#F0D79A;",
+    "font-size:clamp(18px,1.9vw,26px);line-height:1.35;margin-top:12px;direction:rtl;",
+    "min-height:1.4em;white-space:nowrap;font-variant-numeric:tabular-nums}",
     "@media(max-width:900px){.hero{padding-top:92px!important;padding-bottom:34px!important}",
-    ".part-offer__dig{font-size:17px;padding:4px 8px;min-width:2.2em}",
-    ".hero-inner{gap:24px!important}.part-offer__clock{gap:6px;margin-top:10px}}",
+    ".part-offer__left{font-size:clamp(17px,4.4vw,23px);margin-top:10px}",
+    ".hero-inner{gap:24px!important}}",
     "@media(max-width:900px) and (min-height:900px){.hero-logo{max-width:min(100%,300px)!important}}"
   ].join("");
   document.head.appendChild(css);
@@ -731,15 +729,38 @@
     '<span class="part-offer__big">OFF</span>' +
     '<span class="part-offer__ar">\u062e\u0635\u0645 \u0662\u0665\u066a \u0644\u0645\u062f\u0629 \u0664\u0668 \u0633\u0627\u0639\u0629</span>' +
     '<span class="part-offer__en">48 hours only</span>' +
-    '<span class="part-offer__clock">' +
-      '<span class="part-offer__dig" id="part-offer-h">--</span><span class="part-offer__sep">:</span>' +
-      '<span class="part-offer__dig" id="part-offer-m">--</span><span class="part-offer__sep">:</span>' +
-      '<span class="part-offer__dig" id="part-offer-s">--</span>' +
-    '</span>';
+    '<span class="part-offer__left" id="part-offer-left" aria-live="polite"></span>';
 
-  var hh, mm, ss;
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var AR_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(Number(d)); });
+  }
+  /* Arabic counted-noun forms: 1, 2, 3-10, 11+ */
+  var UNITS = [
+    { one: "\u064a\u0648\u0645", two: "\u064a\u0648\u0645\u064a\u0646", few: "\u0623\u064a\u0627\u0645", many: "\u064a\u0648\u0645\u064b\u0627" },
+    { one: "\u0633\u0627\u0639\u0629", two: "\u0633\u0627\u0639\u062a\u064a\u0646", few: "\u0633\u0627\u0639\u0627\u062a", many: "\u0633\u0627\u0639\u0629" },
+    { one: "\u062f\u0642\u064a\u0642\u0629", two: "\u062f\u0642\u064a\u0642\u062a\u064a\u0646", few: "\u062f\u0642\u0627\u0626\u0642", many: "\u062f\u0642\u064a\u0642\u0629" }
+  ];
+  function unitText(n, f) {
+    if (n === 1) return f.one;
+    if (n === 2) return f.two;
+    if (n >= 3 && n <= 10) return arNum(n) + " " + f.few;
+    return arNum(n) + " " + f.many;
+  }
+  function sentence(ms) {
+    var t = Math.floor(ms / 1000);
+    var d = Math.floor(t / 86400);
+    var h = Math.floor((t % 86400) / 3600);
+    var m = Math.floor((t % 3600) / 60);
+    var parts = [];
+    if (d > 0) parts.push(unitText(d, UNITS[0]));
+    if (h > 0) parts.push(unitText(h, UNITS[1]));
+    if (m > 0) parts.push(unitText(m, UNITS[2]));
+    if (!parts.length) return "\u0641\u0627\u0636\u0644 \u0623\u0642\u0644 \u0645\u0646 \u062f\u0642\u064a\u0642\u0629";
+    return "\u0641\u0627\u0636\u0644 " + parts.join(" \u0648 ");
+  }
 
+  var leftEl, lastText = "";
   function tick() {
     var left = end - Date.now();
     if (left <= 0) {
@@ -752,10 +773,11 @@
       location.reload();
       return;
     }
-    var t = Math.floor(left / 1000);
-    hh.textContent = pad(Math.floor(t / 3600));
-    mm.textContent = pad(Math.floor((t % 3600) / 60));
-    ss.textContent = pad(t % 60);
+    var txt = sentence(left);
+    if (txt !== lastText) {
+      lastText = txt;
+      if (leftEl) leftEl.textContent = txt;
+    }
   }
 
   function start() {
@@ -764,9 +786,7 @@
     if (!host) return;
     if (logo && logo.nextSibling) host.insertBefore(box, logo.nextSibling);
     else host.appendChild(box);
-    hh = document.getElementById("part-offer-h");
-    mm = document.getElementById("part-offer-m");
-    ss = document.getElementById("part-offer-s");
+    leftEl = document.getElementById("part-offer-left");
     tick();
     setInterval(tick, 1000);
   }
