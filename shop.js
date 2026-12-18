@@ -680,11 +680,11 @@
 /* ==========================================================================
    بلوك الخصم في الهيرو  /  the sale block in the hero
    بيظهر تحت اللوجو أول ما حد يفتح الموقع، والعداد بيشتغل لوحده.
-   العداد بيبدأ من يوم و16 ساعة و18 دقيقة. أول زيارة بتتسجل في المتصفح،
-   ولو رجع يفتح تاني في خلال ساعة بيكمّل من نفس الرقم. بعد ساعة بيبدأ من الأول.
+   العداد بيبدأ من 39 ساعة و18 دقيقة و36 ثانية. أول زيارة بتتسجل في المتصفح،
+   ولو رجع يفتح تاني في خلال ساعتين بيكمّل من نفس الرقم. بعد ساعتين بيبدأ من الأول.
    Sits under the logo from the moment the page opens, with a live countdown.
-   The first visit is stamped in localStorage: coming back within an hour
-   carries the count on, coming back after an hour starts again at 1/16/18.
+   The first visit is stamped in localStorage: coming back within two hours
+   carries the count on, coming back after that starts again at 39/18/36.
    Per device only, no server, no real deadline.
    ========================================================================== */
 (function () {
@@ -695,13 +695,13 @@
 
   var pct = Number(S.percent) || 25;
 
-  /* العداد بيبدأ من 1 يوم 16 ساعة 18 دقيقة.
-     أول زيارة بتتسجل في localStorage، ولو رجع في خلال ساعة بيكمّل من نفس الرقم.
-     1 day 16 hours 18 minutes. The first visit is stamped in localStorage and
-     reused for one hour, so a return visit within the hour carries on. */
-  var TOTAL_MS = ((1 * 24 + 16) * 3600 + 18 * 60) * 1000;
+  /* العداد بيبدأ من 39 ساعة 18 دقيقة 36 ثانية.
+     أول زيارة بتتسجل في localStorage، ولو رجع في خلال ساعتين بيكمّل من نفس الرقم.
+     39 hours 18 minutes 36 seconds. The first visit is stamped in localStorage and reused
+     for two hours, so a return visit within that window carries on. */
+  var TOTAL_MS = (39 * 3600 + 18 * 60 + 36) * 1000;
   var STORE_KEY = "partOfferTimerStart";
-  var WINDOW_MS = 60 * 60 * 1000;
+  var WINDOW_MS = 2 * 60 * 60 * 1000;
   var startedAt = (function () {
     var now = Date.now(), saved = 0;
     try { saved = parseInt(window.localStorage.getItem(STORE_KEY), 10) || 0; } catch (e) { saved = 0; }
@@ -763,19 +763,20 @@
     '<span class="part-offer__ar">\u062e\u0635\u0645 \u0662\u0665\u066a \u0644\u0645\u062f\u0629 \u0664\u0668 \u0633\u0627\u0639\u0629</span>' +
     '<span class="part-offer__en">48 hours only</span>' +
     '<div class="part-offer__timer">' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-d">0</span>' +
-        '<span class="part-offer__lbl">Day</span></div>' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-h">0</span>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-h">39</span>' +
         '<span class="part-offer__lbl">Hour</span></div>' +
-      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-m">0</span>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-m">18</span>' +
         '<span class="part-offer__lbl">Minute</span></div>' +
+      '<div class="part-offer__unit"><span class="part-offer__num" id="part-offer-s">36</span>' +
+        '<span class="part-offer__lbl">Second</span></div>' +
     '</div>';
 
-  var dEl, hEl, mEl;
+  var hEl, mEl, sEl;
   /* كل رقم بيتقلب لما يتغير / each digit flips into place when it changes */
-  function setNum(el, n) {
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function setNum(el, v) {
     if (!el) return;
-    var v = String(n);
+    v = String(v);
     if (el.getAttribute("data-v") === v) return;
     el.setAttribute("data-v", v);
     el.textContent = v;
@@ -786,12 +787,12 @@
   function tick() {
     /* العداد بيقف على صفر، والعرض بيفضل شغال / the timer floors at zero, the offer stays up */
     var left = Math.max(0, TOTAL_MS - (Date.now() - startedAt));
-    /* الدقايق بتتقرب لفوق عشان تبدأ 18 وتنزل بعد دقيقة كاملة
-       minutes round up so it starts at 18 and drops after a full minute */
-    var totalMin = Math.ceil(left / 60000);
-    setNum(dEl, Math.floor(totalMin / 1440));
-    setNum(hEl, Math.floor((totalMin % 1440) / 60));
-    setNum(mEl, totalMin % 60);
+    /* الثواني بتتقرب لفوق عشان تبدأ 40/18/00
+       seconds round up so a fresh start reads 39 / 18 / 36 */
+    var t = Math.ceil(left / 1000);
+    setNum(hEl, Math.floor(t / 3600));
+    setNum(mEl, pad2(Math.floor((t % 3600) / 60)));
+    setNum(sEl, pad2(t % 60));
   }
 
   function start() {
@@ -800,9 +801,9 @@
     if (!host) return;
     if (logo && logo.nextSibling) host.insertBefore(box, logo.nextSibling);
     else host.appendChild(box);
-    dEl = document.getElementById("part-offer-d");
     hEl = document.getElementById("part-offer-h");
     mEl = document.getElementById("part-offer-m");
+    sEl = document.getElementById("part-offer-s");
     tick();
     setInterval(tick, 1000);
   }
