@@ -64,7 +64,8 @@ window.PART = {
         "watch-01b.webp",
         "watch-01c.webp",
         "watch-01d.webp",
-        "watch-01e.webp"
+        "watch-01e.webp",
+        "watch-01f.webp"
       ]
     },
 
@@ -98,7 +99,8 @@ window.PART = {
         "watch-02.webp",
         "watch-02b.webp",
         "watch-02c.webp",
-        "watch-02d.webp"
+        "watch-02d.webp",
+        "watch-02e.webp"
       ]
     },
 
@@ -130,7 +132,8 @@ window.PART = {
       // الصور / photos
       images: [
         "watch-03.webp",
-        "watch-03b.webp"
+        "watch-03b.webp",
+        "watch-03c.webp"
       ]
     },
 
