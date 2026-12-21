@@ -318,6 +318,11 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .watch-modal{position:fixed;inset:0;z-index:100;display:none}
 .watch-modal.open{display:block}
 .watch-modal__backdrop{position:absolute;inset:0;background:rgba(9,2,5,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  /* a full-screen blur over the page is what froze phones when a watch opened;
+     the 82% scrim already hides the page, so phones skip the blur */
+  @media (max-width:900px),(pointer:coarse){
+    .watch-modal__backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+  }
 .watch-modal__panel{
   position:relative;z-index:2;max-width:1060px;margin:4vh auto;max-height:92vh;overflow:auto;
   background:linear-gradient(180deg,#22060E,#170409 70%);
@@ -1107,6 +1112,19 @@ body.lb-open{overflow:hidden}
        slow-connection and pre-playback visitors see */
     if (pick && pick.poster && still) still.src = pick.poster;
 
+    var started = false;
+    /* the video must not keep decoding behind the detail view, off screen,
+       or in a hidden tab: that is what made phones crawl on the watch pages */
+    function playIfWanted() {
+      if (!vid || !started) return;
+      var r = hero ? hero.getBoundingClientRect() : null;
+      var inView = !r || (r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight || 0));
+      var busy = document.body.classList.contains("modal-open") || document.visibilityState === "hidden";
+      if (inView && !busy) {
+        if (vid.paused) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      } else if (!vid.paused) { vid.pause(); }
+    }
+
     function startVideo() {
       if (!vid || !pick || reduce || slow) return;
       vid.setAttribute("poster", pick.poster || (still ? still.getAttribute("src") : ""));
@@ -1116,8 +1134,16 @@ body.lb-open{overflow:hidden}
       var m = document.createElement("source"); m.src = pick.mp4; m.type = "video/mp4"; vid.appendChild(m);
       vid.addEventListener("playing", function () { vid.classList.add("on"); });
       vid.load();
+      started = true;
       var pr = vid.play();
       if (pr && pr.catch) pr.catch(function () {});
+      if (window.IntersectionObserver && hero) {
+        new IntersectionObserver(playIfWanted, { threshold: 0 }).observe(hero);
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(playIfWanted).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      }
+      document.addEventListener("visibilitychange", playIfWanted);
     }
     if (document.readyState === "complete") setTimeout(startVideo, 350);
     else window.addEventListener("load", function () { setTimeout(startVideo, 350); });
@@ -1126,6 +1152,7 @@ body.lb-open{overflow:hidden}
     var raf = 0;
     function paint() {
       raf = 0;
+      playIfWanted();
       var top = window.scrollY || window.pageYOffset || 0;
       if (top > hero.offsetHeight + 240) return;
       media.style.transform = "translate3d(0," + (top * 0.12).toFixed(2) + "px,0)";
