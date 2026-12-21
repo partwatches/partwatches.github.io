@@ -9,6 +9,10 @@
   var DATA = window.PART || { watches: [], site: {} };
   var SITE = DATA.site || {};
   var WATCHES = DATA.watches || [];
+
+  /* a watch marked soldOut: true in content.js keeps its card and its detail view,
+     but it cannot be added to the cart or ordered */
+  function soldOut(w) { return !!(w && w.soldOut); }
   var KEY = "part-cart-v1";
   var WA_BASE = (SITE.whatsapp || "https://wa.me/201092102116").split("?")[0];
 
@@ -43,13 +47,19 @@
     var raw = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (Object.prototype.toString.call(raw) === "[object Array]") {
       cart = raw.filter(function (l) {
-        return l && WATCHES[l.i] && l.q > 0;
+        return l && WATCHES[l.i] && l.q > 0 && !soldOut(WATCHES[l.i]);
       }).map(function (l) { return { i: l.i | 0, q: Math.min(20, l.q | 0) }; });
     }
   } catch (e) { cart = []; }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function pruneSold() {
+    var before = cart.length;
+    cart = cart.filter(function (l) { return l && !soldOut(WATCHES[l.i]); });
+    if (cart.length !== before) { save(); paint(); return true; }
+    return false;
   }
   function count() {
     var n = 0;
@@ -62,6 +72,7 @@
     return n;
   }
   function addTo(i, q) {
+    if (soldOut(WATCHES[i])) return;
     q = q || 1;
     for (var k = 0; k < cart.length; k++) {
       if (cart[k].i === i) { cart[k].q = Math.min(20, cart[k].q + q); save(); paint(); return; }
@@ -402,6 +413,7 @@
   }
 
   function buyNow(i, q) {
+    if (soldOut(WATCHES[i])) return;
     addTo(i, q);
     var m = document.getElementById("watch-modal");
     var c = document.getElementById("wm-close");
@@ -432,7 +444,8 @@
     replace(null, "");
   }
   function goCheckout() {
-    if (!cart.length) return;
+    pruneSold();
+    if (!cart.length) { paint(); return; }
     if (checkout.querySelector) clearErrors();
     push({ shop: "checkout" }, "checkout");
     paint();
@@ -517,6 +530,7 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (pruneSold() && !cart.length) { openCart(); return; }
     if (!cart.length) { openCart(); return; }
 
     var v = function (n) { return (form.elements[n] && form.elements[n].value || "").trim(); };
@@ -590,7 +604,7 @@
       b.textContent = "Add to cart";
       b.style.cssText = "padding:12px 16px;font-size:9px;letter-spacing:.2em";
       b.setAttribute("data-i", i);
-      b.addEventListener("click", function (e) {
+      if (!soldOut(WATCHES[i])) b.addEventListener("click", function (e) {
         e.stopPropagation();
         e.preventDefault();
         addTo(parseInt(this.getAttribute("data-i"), 10), 1);
@@ -602,11 +616,15 @@
       buy.textContent = "Buy it now";
       buy.style.cssText = "padding:12px 16px;font-size:9px;letter-spacing:.2em";
       buy.setAttribute("data-i", i);
-      buy.addEventListener("click", function (e) {
+      if (!soldOut(WATCHES[i])) buy.addEventListener("click", function (e) {
         e.stopPropagation();
         e.preventDefault();
         buyNow(parseInt(this.getAttribute("data-i"), 10), 1);
       });
+      if (soldOut(WATCHES[i])) {
+        b.disabled = true; buy.disabled = true;
+        b.setAttribute("aria-disabled", "true"); buy.setAttribute("aria-disabled", "true");
+      }
       var acts = document.createElement("div");
       acts.className = "pc-acts";
       acts.appendChild(b);
@@ -652,11 +670,17 @@
         wrap.querySelector(".pc-mq").textContent = q;
       });
     });
-    add.addEventListener("click", function () {
-      addTo(idx, q);
-      flash(add, "Added \u2713");
-    });
-    buy.addEventListener("click", function () { buyNow(idx, q); });
+    if (soldOut(WATCHES[idx])) {
+      add.disabled = true; buy.disabled = true;
+      add.setAttribute("aria-disabled", "true"); buy.setAttribute("aria-disabled", "true");
+      wrap.querySelectorAll("[data-d]").forEach(function (b) { b.disabled = true; });
+    } else {
+      add.addEventListener("click", function () {
+        addTo(idx, q);
+        flash(add, "Added \u2713");
+      });
+      buy.addEventListener("click", function () { buyNow(idx, q); });
+    }
     acts.appendChild(wrap);
   }
 

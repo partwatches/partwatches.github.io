@@ -312,7 +312,14 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 /* ---------- card as button ---------- */
 .card{cursor:pointer}
 .card:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
-.card-photos{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.14em;color:rgba(201,162,75,.7);background:rgba(23,4,9,.55);padding:4px 8px;border:1px solid var(--gold-line)}
+.pc-sold-tag{display:inline-block;padding:8px 15px;border:1px solid var(--gold);background:#2A0710;
+  color:var(--gold-light);font-family:var(--sans);font-size:9.5px;font-weight:500;letter-spacing:.34em;
+  text-transform:uppercase;line-height:1;white-space:nowrap}
+  .card .pc-sold-tag{margin:0 0 14px}
+  .card.pc-sold .card-media::before{content:"";position:absolute;inset:0;background:rgba(24,5,10,.45);z-index:2;pointer-events:none}
+  .card.pc-sold .card-price,.card.pc-sold .card-enquire{opacity:.55}
+  .pc-btn[disabled],.pc-btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;pointer-events:none}
+  .card-photos{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.14em;color:rgba(201,162,75,.7);background:rgba(23,4,9,.55);padding:4px 8px;border:1px solid var(--gold-line)}
 
 /* ---------- watch modal ---------- */
 .watch-modal{position:fixed;inset:0;z-index:100;display:none}
@@ -573,10 +580,11 @@ body.lb-open{overflow:hidden}
         ? '<img' + (w.fade ? ' class="fade"' : '') + ' src="' + photos[0] + '"' + srcsetOf(photos[0]) +
           ' loading="lazy" decoding="async" alt="' + (w.name || "PART watch") + '">'
         : dialSVG("w" + i);
-      html += '<article class="card reveal" data-index="' + i + '" tabindex="0" role="button" aria-label="' + (w.name || "Watch") + '">' +
+      html += '<article class="card reveal' + (w.soldOut ? ' pc-sold' : '') + '" data-index="' + i + '" tabindex="0" role="button" aria-label="' + (w.name || "Watch") + '">' +
         '<div class="card-media">' + media +
         (photos.length > 1 ? '<span class="card-photos">' + photos.length + ' photos</span>' : '') +
         '</div>' +
+        (w.soldOut ? '<span class="pc-sold-tag">SOLD OUT</span>' : '') +
         (SALE > 0 ? '<p class="card-sale"><span class="sale-badge">Sale ' + SALE + '%</span></p>' : '') +
         '<h3 class="card-name">' + (w.name || "PART " + num) + '</h3>' +
         '<p class="card-price"><span class="now" dir="rtl">' + (w.price || "Price on request") + '</span>' +
@@ -683,6 +691,19 @@ body.lb-open{overflow:hidden}
     elPrice.innerHTML = '<span class="now" dir="rtl">' + (w.price || "") + '</span>' +
       (SALE > 0 && w.was ? '<s class="was" dir="rtl">' + w.was + '</s>' : '') +
       (SALE > 0 ? '<span class="sale-badge">Sale ' + SALE + '%</span>' : '');
+    if (w.soldOut) {
+      elPrice.style.opacity = "0.6";
+      var so = document.createElement("span");
+      so.className = "pc-sold-tag";
+      so.textContent = "SOLD OUT";
+      so.style.margin = "0 0 18px";
+      so.style.display = "inline-block";
+      elPrice.parentNode.insertBefore(so, elPrice.nextSibling);
+    } else {
+      elPrice.style.opacity = "";
+      var oldSo = elPrice.parentNode.querySelector(".pc-sold-tag");
+      if (oldSo) oldSo.parentNode.removeChild(oldSo);
+    }
     elDesc.textContent = w.description || "";
     var rows = "";
     var specs = w.specs || {};
