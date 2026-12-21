@@ -318,16 +318,6 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .watch-modal{position:fixed;inset:0;z-index:100;display:none}
 .watch-modal.open{display:block}
 .watch-modal__backdrop{position:absolute;inset:0;background:rgba(9,2,5,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  /* a full-screen blur over the page is what froze phones when a watch opened;
-     the 82% scrim already hides the page, so phones skip the blur */
-  @media (max-width:900px),(pointer:coarse){
-    .watch-modal__backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
-    /* the soft mask and the promoted layer on a big photo are GPU work a phone
-       cannot spare; the photo looks the same without them */
-    .wm-stage img.fade{-webkit-mask-image:none;mask-image:none}
-    .wm-stage img{will-change:auto}
-    .watch-modal__panel{box-shadow:none}
-  }
 .watch-modal__panel{
   position:relative;z-index:2;max-width:1060px;margin:4vh auto;max-height:92vh;overflow:auto;
   background:linear-gradient(180deg,#22060E,#170409 70%);
@@ -366,27 +356,7 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .wm-specs td{font-size:.9rem;color:rgba(246,239,228,.8);line-height:1.7}
 .wm-actions{display:flex;gap:12px;flex-wrap:wrap}
 .wm-actions .btn{padding:15px 30px}
-  /* sold out: a watch marked soldOut: true in content.js */
-  .pc-sold-tag{display:inline-block;padding:8px 15px;border:1px solid var(--gold);background:#2A0710;
-    color:var(--gold-light);font-family:var(--sans);font-size:9.5px;font-weight:500;letter-spacing:.34em;
-    text-transform:uppercase;line-height:1;white-space:nowrap}
-  .card .pc-sold-tag{margin:0 0 14px}
-  .card.pc-sold .card-media img{filter:saturate(.5) brightness(.62)}
-  .card.pc-sold .card-media::before{content:"";position:absolute;inset:0;background:rgba(24,5,10,.34);z-index:2;pointer-events:none}
-  .card.pc-sold .card-price{opacity:.55}
-  .card.pc-sold .card-enquire{opacity:.55}
-  .watch-modal.pc-sold-view .wm-stage img{filter:saturate(.5) brightness(.7)}
-  .watch-modal.pc-sold-view .wm-stage::after{content:"";position:absolute;inset:0;background:rgba(24,5,10,.32);pointer-events:none;z-index:2}
-  .watch-modal.pc-sold-view .wm-nav{z-index:3}
-  .watch-modal.pc-sold-view .wm-price{opacity:.6}
-  .watch-modal.pc-sold-view .wm-thumbs img{filter:saturate(.55) brightness(.72)}
-  .pc-sold-note{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;margin:-8px 0 18px}
-  .pc-sold-line{font-family:var(--sans);font-size:11px;letter-spacing:.03em;color:rgba(246,239,228,.75);direction:rtl}
 body.modal-open{overflow:hidden}
-/* the hero keeps three infinite animations; with the overlay over it the browser
-   would recompose them every frame for nothing, which is what stuttered phones */
-body.modal-open .hero-dial,body.modal-open .hero-still,body.modal-open .hero-logo img,
-body.lb-open .hero-dial,body.lb-open .hero-still,body.lb-open .hero-logo img{animation-play-state:paused !important}
 @media (max-width:900px){
   .watch-modal__panel{margin:0;max-height:100vh;height:100vh;border:0}
   .watch-modal__inner{grid-template-columns:1fr}
@@ -570,11 +540,7 @@ body.lb-open{overflow:hidden}
   }
 
   function fullOf(name) { return String(name).replace(/\.webp$/i, "-full.webp"); }
-  /* على الموبايل الصورة الصغيرة كفاية، والـ2x بيجيب ملف الـ-full ويكلف ديكود كبير
-     on a phone the small file is already as wide as the screen; the 2x slot
-     pulled the -full file and its decode for every card and every open */
-  var PHONE = window.matchMedia ? window.matchMedia("(max-width: 900px)").matches : window.innerWidth <= 900;
-  function srcsetOf(name) { return PHONE ? "" : ' srcset="' + name + ' 1x, ' + fullOf(name) + ' 2x"'; }
+  function srcsetOf(name) { return ' srcset="' + name + ' 1x, ' + fullOf(name) + ' 2x"'; }
 
   function photosOf(w) {
     if (Array.isArray(w.images) && w.images.length) return w.images;
@@ -607,11 +573,10 @@ body.lb-open{overflow:hidden}
         ? '<img' + (w.fade ? ' class="fade"' : '') + ' src="' + photos[0] + '"' + srcsetOf(photos[0]) +
           ' loading="lazy" decoding="async" alt="' + (w.name || "PART watch") + '">'
         : dialSVG("w" + i);
-      html += '<article class="card reveal' + (w.soldOut ? ' pc-sold' : '') + '" data-index="' + i + '" tabindex="0" role="button" aria-label="' + (w.name || "Watch") + '">' +
+      html += '<article class="card reveal" data-index="' + i + '" tabindex="0" role="button" aria-label="' + (w.name || "Watch") + '">' +
         '<div class="card-media">' + media +
         (photos.length > 1 ? '<span class="card-photos">' + photos.length + ' photos</span>' : '') +
         '</div>' +
-        (w.soldOut ? '<span class="pc-sold-tag">SOLD OUT</span>' : '') +
         (SALE > 0 ? '<p class="card-sale"><span class="sale-badge">Sale ' + SALE + '%</span></p>' : '') +
         '<h3 class="card-name">' + (w.name || "PART " + num) + '</h3>' +
         '<p class="card-price"><span class="now" dir="rtl">' + (w.price || "Price on request") + '</span>' +
@@ -688,23 +653,11 @@ body.lb-open{overflow:hidden}
           '<button class="wm-nav next" id="wm-next" aria-label="Next photo">&rarr;</button>'
         : '');
     if (thumbs) {
-      /* the thumb strip is built once per watch; stepping through photos only
-         moves the active class instead of rebuilding every thumb image */
-      var key = current.i + ":" + current.photos.length;
-      if (thumbs.getAttribute("data-key") !== key) {
-        var t = "";
-        for (var i = 0; i < current.photos.length; i++) {
-          t += '<button class="' + (i === current.index ? "active" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + current.photos[i] + '" loading="lazy" decoding="async" alt=""></button>';
-        }
-        thumbs.innerHTML = current.photos.length > 1 ? t : "";
-        thumbs.setAttribute("data-key", key);
-      } else {
-        var tbs = thumbs.querySelectorAll("button");
-        for (var b = 0; b < tbs.length; b++) {
-          if (b === current.index) tbs[b].classList.add("active");
-          else tbs[b].classList.remove("active");
-        }
+      var t = "";
+      for (var i = 0; i < current.photos.length; i++) {
+        t += '<button class="' + (i === current.index ? "active" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + current.photos[i] + '" loading="lazy" decoding="async" alt=""></button>';
       }
+      thumbs.innerHTML = current.photos.length > 1 ? t : "";
     }
     var prev = document.getElementById("wm-prev"), next = document.getElementById("wm-next");
     if (prev) prev.addEventListener("click", function () { step(-1); });
@@ -749,16 +702,7 @@ body.lb-open{overflow:hidden}
     }
     if (SITE.instagram) acts += '<a class="btn ghost" href="' + SITE.instagram + '" target="_blank" rel="noopener">Instagram</a>';
     elActions.innerHTML = acts;
-    if (w.soldOut) {
-      var so = document.createElement("div");
-      so.className = "pc-sold-note";
-      so.innerHTML = '<span class="pc-sold-tag">SOLD OUT</span>' +
-        '<span class="pc-sold-line">\u0646\u0641\u0630\u062A \u0645\u0646 \u0627\u0644\u0645\u062E\u0632\u0646 \u2014 \u0627\u0644\u0633\u0627\u0639\u0629 \u062F\u064A \u0645\u0634 \u0645\u062A\u0627\u062D\u0629 \u0644\u0644\u0637\u0644\u0628 \u062F\u0644\u0648\u0642\u062A\u064A</span>';
-      if (elPrice && elPrice.parentNode) elPrice.parentNode.insertBefore(so, elPrice.nextSibling);
-      else elActions.insertBefore(so, elActions.firstChild);
-    }
     renderStage();
-    modal.classList.toggle("pc-sold-view", !!w.soldOut);
     modal.classList.add("open");
     document.body.classList.add("modal-open");
     document.getElementById("wm-close").focus();
@@ -1137,19 +1081,6 @@ body.lb-open{overflow:hidden}
        slow-connection and pre-playback visitors see */
     if (pick && pick.poster && still) still.src = pick.poster;
 
-    var started = false;
-    /* the video must not keep decoding behind the detail view, off screen,
-       or in a hidden tab: that is what made phones crawl on the watch pages */
-    function playIfWanted() {
-      if (!vid || !started) return;
-      var r = hero ? hero.getBoundingClientRect() : null;
-      var inView = !r || (r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight || 0));
-      var busy = document.body.classList.contains("modal-open") || document.visibilityState === "hidden";
-      if (inView && !busy) {
-        if (vid.paused) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      } else if (!vid.paused) { vid.pause(); }
-    }
-
     function startVideo() {
       if (!vid || !pick || reduce || slow) return;
       vid.setAttribute("poster", pick.poster || (still ? still.getAttribute("src") : ""));
@@ -1159,16 +1090,8 @@ body.lb-open{overflow:hidden}
       var m = document.createElement("source"); m.src = pick.mp4; m.type = "video/mp4"; vid.appendChild(m);
       vid.addEventListener("playing", function () { vid.classList.add("on"); });
       vid.load();
-      started = true;
       var pr = vid.play();
       if (pr && pr.catch) pr.catch(function () {});
-      if (window.IntersectionObserver && hero) {
-        new IntersectionObserver(playIfWanted, { threshold: 0 }).observe(hero);
-      }
-      if (window.MutationObserver) {
-        new MutationObserver(playIfWanted).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-      }
-      document.addEventListener("visibilitychange", playIfWanted);
     }
     if (document.readyState === "complete") setTimeout(startVideo, 350);
     else window.addEventListener("load", function () { setTimeout(startVideo, 350); });
@@ -1177,7 +1100,6 @@ body.lb-open{overflow:hidden}
     var raf = 0;
     function paint() {
       raf = 0;
-      playIfWanted();
       var top = window.scrollY || window.pageYOffset || 0;
       if (top > hero.offsetHeight + 240) return;
       media.style.transform = "translate3d(0," + (top * 0.12).toFixed(2) + "px,0)";

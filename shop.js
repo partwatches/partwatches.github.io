@@ -9,10 +9,6 @@
   var DATA = window.PART || { watches: [], site: {} };
   var SITE = DATA.site || {};
   var WATCHES = DATA.watches || [];
-
-  /* a watch marked soldOut: true in content.js is shown, labelled and dimmed,
-     and it can never be added to the cart or ordered */
-  function soldOut(w) { return !!(w && w.soldOut); }
   var KEY = "part-cart-v1";
   var WA_BASE = (SITE.whatsapp || "https://wa.me/201092102116").split("?")[0];
 
@@ -47,20 +43,13 @@
     var raw = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (Object.prototype.toString.call(raw) === "[object Array]") {
       cart = raw.filter(function (l) {
-        return l && WATCHES[l.i] && l.q > 0 && !soldOut(WATCHES[l.i]);
+        return l && WATCHES[l.i] && l.q > 0;
       }).map(function (l) { return { i: l.i | 0, q: Math.min(20, l.q | 0) }; });
     }
   } catch (e) { cart = []; }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
-  }
-  /* drop anything that has since gone sold out; true when something was removed */
-  function pruneSold() {
-    var before = cart.length;
-    cart = cart.filter(function (l) { return l && !soldOut(WATCHES[l.i]); });
-    if (cart.length !== before) { save(); paint(); return true; }
-    return false;
   }
   function count() {
     var n = 0;
@@ -73,7 +62,6 @@
     return n;
   }
   function addTo(i, q) {
-    if (soldOut(WATCHES[i])) return;
     q = q || 1;
     for (var k = 0; k < cart.length; k++) {
       if (cart[k].i === i) { cart[k].q = Math.min(20, cart[k].q + q); save(); paint(); return; }
@@ -414,7 +402,6 @@
   }
 
   function buyNow(i, q) {
-    if (soldOut(WATCHES[i])) return;
     addTo(i, q);
     var m = document.getElementById("watch-modal");
     var c = document.getElementById("wm-close");
@@ -445,8 +432,7 @@
     replace(null, "");
   }
   function goCheckout() {
-    pruneSold();
-    if (!cart.length) { paint(); return; }
+    if (!cart.length) return;
     if (checkout.querySelector) clearErrors();
     push({ shop: "checkout" }, "checkout");
     paint();
@@ -531,7 +517,6 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (pruneSold() && !cart.length) { openCart(); return; }
     if (!cart.length) { openCart(); return; }
 
     var v = function (n) { return (form.elements[n] && form.elements[n].value || "").trim(); };
@@ -593,24 +578,12 @@
     setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1300);
   }
 
-  function markSoldCard(card) {
-    card.classList.add("pc-sold");
-    if (card.querySelector(".pc-sold-tag")) return;
-    var tag = document.createElement("span");
-    tag.className = "pc-sold-tag";
-    tag.textContent = "SOLD OUT";
-    var media = card.querySelector(".card-media");
-    if (media && media.parentNode) media.parentNode.insertBefore(tag, media.nextSibling);
-    else card.insertBefore(tag, card.firstChild);
-  }
-
   function decorateCards() {
     var cards = document.querySelectorAll(".card");
     for (var k = 0; k < cards.length; k++) {
       var card = cards[k];
       if (card.querySelector(".pc-add")) continue;
       var i = parseInt(card.getAttribute("data-index"), 10);
-      if (soldOut(WATCHES[i])) { markSoldCard(card); continue; }
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pc-btn ghost pc-add";
@@ -646,25 +619,15 @@
 
   function decorateModal() {
     var acts = document.getElementById("wm-actions");
-    if (!acts) return;
+    if (!acts || acts.querySelector(".pc-madd")) return;
     var idx = -1;
+    var cards = document.querySelectorAll(".card");
     // the modal shows the same watch the open card pointed at
     var name = (document.getElementById("wm-name") || {}).textContent || "";
     for (var k = 0; k < WATCHES.length; k++) if ((WATCHES[k].name || "") === name) idx = k;
     if (idx < 0) return;
-    var modal = document.getElementById("watch-modal");
-
-    if (soldOut(WATCHES[idx])) {
-      /* index.html already labels and dims it; just make sure no order buttons exist */
-      var oldWrap = acts.querySelector(".pc-buy-wrap");
-      if (oldWrap && oldWrap.parentNode) oldWrap.parentNode.removeChild(oldWrap);
-      return;
-    }
-    if (modal) modal.classList.remove("pc-sold-view");
-    if (acts.querySelector(".pc-madd")) return;
 
     var wrap = document.createElement("div");
-    wrap.className = "pc-buy-wrap";
     wrap.style.cssText = "display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:4px";
     wrap.innerHTML =
       '<div class="pc-qty" style="margin:0"><button type="button" data-d="-1" aria-label="One less">&minus;</button>' +
