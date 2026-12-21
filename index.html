@@ -322,6 +322,11 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
      the 82% scrim already hides the page, so phones skip the blur */
   @media (max-width:900px),(pointer:coarse){
     .watch-modal__backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+    /* the soft mask and the promoted layer on a big photo are GPU work a phone
+       cannot spare; the photo looks the same without them */
+    .wm-stage img.fade{-webkit-mask-image:none;mask-image:none}
+    .wm-stage img{will-change:auto}
+    .watch-modal__panel{box-shadow:none}
   }
 .watch-modal__panel{
   position:relative;z-index:2;max-width:1060px;margin:4vh auto;max-height:92vh;overflow:auto;
@@ -378,6 +383,10 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
   .pc-sold-note{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;margin:-8px 0 18px}
   .pc-sold-line{font-family:var(--sans);font-size:11px;letter-spacing:.03em;color:rgba(246,239,228,.75);direction:rtl}
 body.modal-open{overflow:hidden}
+/* the hero keeps three infinite animations; with the overlay over it the browser
+   would recompose them every frame for nothing, which is what stuttered phones */
+body.modal-open .hero-dial,body.modal-open .hero-still,body.modal-open .hero-logo img,
+body.lb-open .hero-dial,body.lb-open .hero-still,body.lb-open .hero-logo img{animation-play-state:paused !important}
 @media (max-width:900px){
   .watch-modal__panel{margin:0;max-height:100vh;height:100vh;border:0}
   .watch-modal__inner{grid-template-columns:1fr}
@@ -561,7 +570,11 @@ body.lb-open{overflow:hidden}
   }
 
   function fullOf(name) { return String(name).replace(/\.webp$/i, "-full.webp"); }
-  function srcsetOf(name) { return ' srcset="' + name + ' 1x, ' + fullOf(name) + ' 2x"'; }
+  /* على الموبايل الصورة الصغيرة كفاية، والـ2x بيجيب ملف الـ-full ويكلف ديكود كبير
+     on a phone the small file is already as wide as the screen; the 2x slot
+     pulled the -full file and its decode for every card and every open */
+  var PHONE = window.matchMedia ? window.matchMedia("(max-width: 900px)").matches : window.innerWidth <= 900;
+  function srcsetOf(name) { return PHONE ? "" : ' srcset="' + name + ' 1x, ' + fullOf(name) + ' 2x"'; }
 
   function photosOf(w) {
     if (Array.isArray(w.images) && w.images.length) return w.images;
@@ -675,11 +688,23 @@ body.lb-open{overflow:hidden}
           '<button class="wm-nav next" id="wm-next" aria-label="Next photo">&rarr;</button>'
         : '');
     if (thumbs) {
-      var t = "";
-      for (var i = 0; i < current.photos.length; i++) {
-        t += '<button class="' + (i === current.index ? "active" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + current.photos[i] + '" loading="lazy" decoding="async" alt=""></button>';
+      /* the thumb strip is built once per watch; stepping through photos only
+         moves the active class instead of rebuilding every thumb image */
+      var key = current.i + ":" + current.photos.length;
+      if (thumbs.getAttribute("data-key") !== key) {
+        var t = "";
+        for (var i = 0; i < current.photos.length; i++) {
+          t += '<button class="' + (i === current.index ? "active" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + current.photos[i] + '" loading="lazy" decoding="async" alt=""></button>';
+        }
+        thumbs.innerHTML = current.photos.length > 1 ? t : "";
+        thumbs.setAttribute("data-key", key);
+      } else {
+        var tbs = thumbs.querySelectorAll("button");
+        for (var b = 0; b < tbs.length; b++) {
+          if (b === current.index) tbs[b].classList.add("active");
+          else tbs[b].classList.remove("active");
+        }
       }
-      thumbs.innerHTML = current.photos.length > 1 ? t : "";
     }
     var prev = document.getElementById("wm-prev"), next = document.getElementById("wm-next");
     if (prev) prev.addEventListener("click", function () { step(-1); });
