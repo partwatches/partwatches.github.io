@@ -37,10 +37,10 @@ window.PART = {
       name: "Rolex Land Dweller",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "405 ج.م",
+      price: "460 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "540 ج.م",
+      was: "510 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Stainless steel • clear dial details • an everyday design",
@@ -75,10 +75,10 @@ window.PART = {
       name: "OMEGA Worldtimer",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "638 ج.م",
+      price: "750 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "850 ج.م",
+      was: "830 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Dark dial • quiet gold accents • clear hands",
@@ -110,10 +110,10 @@ window.PART = {
       name: "Rolex Milgauss",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "495 ج.م",
+      price: "560 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "660 ج.م",
+      was: "620 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Modern and quiet • clear glass • steady presence",
@@ -143,10 +143,10 @@ window.PART = {
       name: "Dweller Carbon",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "225 ج.م",
+      price: "250 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "300 ج.م",
+      was: "280 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Classic and balanced • easy to read • made for occasions",
@@ -183,10 +183,10 @@ window.PART = {
       soldOut: true,
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "270 ج.م",
+      price: "300 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "360 ج.م",
+      was: "330 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Fine details • balanced case • comfortable every day",
@@ -215,10 +215,10 @@ window.PART = {
       name: "Rolex Blue Ocean",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "495 ج.م",
+      price: "560 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "660 ج.م",
+      was: "620 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Elegant dark look • bold hands • clear presence",
@@ -249,10 +249,10 @@ window.PART = {
       name: "Patek Philippe",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "398 ج.م",
+      price: "420 ج.م",
 
       // السعر قبل الخصم (بيظهر مشطوب) / the price before the discount (shown struck through)
-      was: "530 ج.م",
+      was: "470 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Simple modern design • light on the wrist • practical",
@@ -315,7 +315,7 @@ window.PART = {
     // عايز تقفل السيل؟ خلّي الرقم 0 — البادج والسعر المشطوب هيختفوا، والسعر الحالي يفضل زي ما هو.
     // the sale percentage shown in the badge on every watch.
     // set it to 0 to switch the sale off: no badge and no struck-through price, current prices stay.
-    salePercent: 25,
+    salePercent: 10,
 
     // السطر اللي بيظهر تحت السعر في كل كارت: إيه اللي بييجي مع الأوردر.
     // عايز تغيّره؟ غيّر الكلام اللي بين علامتين التنصيص بس. سيبها فاضية "" وهيختفي السطر.
@@ -390,23 +390,3 @@ window.PART = {
     }
   }
 };
-
-/* ==========================================================================
-   الخصم  /  THE SALE
-   الخصم بيفضل شغال لحد ما يتقفل بإيد. التاريخ اللي تحت بيحرّك العداد بس،
-   والعداد بيقف على صفر — مفيش حاجة بتتقفل لوحدها.
-   The sale stays live until it is closed by hand. The time below only drives
-   the countdown on the hero, and the countdown floors at zero. Nothing closes
-   itself.
-
-   التاريخ بتوقيت جرينتش (UTC). 18:00 UTC = 8:00 مساءً بتوقيت القاهرة.
-   The time is UTC. 18:00 UTC = 8:00 PM in Cairo.
-   ========================================================================== */
-window.PART_SALE = {
-  percent: 25,
-  endsAt: "2026-12-20T10:01:00Z"
-};
-
-/* مفيش رجوع تلقائي: العرض بيفضل شغال لحد ما يتقفل بإيد.
-   No automatic revert: the offer stays live until it is closed by hand.
-   The timestamp above only drives the countdown on the hero. */
