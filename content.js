@@ -179,9 +179,6 @@ window.PART = {
       // الاسم / name
       name: "Rolex Datejust",
 
-      // نفذت من المخزن / sold out: shows SOLD OUT and cannot be ordered
-      soldOut: true,
-
       // السعر — غيّر الرقم بس / price — change the number only
       price: "300 ج.م",
 
